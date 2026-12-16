@@ -650,6 +650,10 @@ let direct_disabled=gate_script({...direct_config,direct_hold:false},direct_hold
 check(index(direct_disabled,'flush set inet proxy_guard direct_hold_ifaces')>=0 &&
     index(direct_disabled,'proxy_guard_path direct_hold_ifaces')<0,
     'opting out clears the main lease without touching an unrequested path set');
+let direct_default=gate_script({...config(),interfaces:['br-lan','br-guest']},direct_holding,false,6,false,true,true);
+check(index(direct_default,'flush set inet proxy_guard direct_hold_ifaces')>=0 &&
+    index(direct_default,'proxy_guard_path direct_hold_ifaces')<0,
+    'omitted direct-hold configuration never leases path interfaces during a hold');
 let direct_old=gate_script(direct_config,direct_holding,false,6,false,true,false);
 check(index(direct_old,'direct_hold_ifaces')<0,
     'an older installed policy is not sent unknown direct-hold set commands');

@@ -84,6 +84,16 @@ fs=fixed(); for (let row in fs) if (row.rule && row.rule.chain=='forward') row.r
 check(signature(fs)!=baseline,'actual forwarding instructions participate');
 function rejected(rows) { try { signature(rows); return false; } catch(e){return true;} }
 check(rejected(filter(fixed(),r=>!r.chain || r.chain.name!='gate6')),'missing permanent chain');
+let dropped=false;
+check(rejected(filter(fixed(),r=>{
+    if (!dropped && r.rule && r.rule.chain=='gate4') { dropped=true; return false; }
+    return true;
+})),'every fixed gate rule is required');
+dropped=false;
+check(rejected(filter(fixed(),r=>{
+    if (!dropped && r.rule && r.rule.chain=='hold4') { dropped=true; return false; }
+    return true;
+})),'every fixed direct-hold rule is required');
 check(rejected(filter(fixed(),r=>!r.set || r.set.name!='local6')),'missing fixed address set');
 check(rejected(filter(fixed(),r=>!r.set || r.set.name!='domestic4')),'missing domestic IPv4 scope');
 check(rejected(filter(fixed(),r=>!r.set || r.set.name!='domestic6')),'missing domestic IPv6 scope');

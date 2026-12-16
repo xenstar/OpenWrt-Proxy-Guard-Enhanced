@@ -311,8 +311,15 @@ check(scoped:find('add set inet proxy_guard_path domestic4 { type ipv4_addr; fla
     scoped:find('add set inet proxy_guard_path domestic6 { type ipv6_addr; flags interval; auto-merge; }',1,true),
     'private path creates both domestic hold sets')
 check(scoped:find('iifname @direct_hold_ifaces ip daddr @domestic4 counter accept comment "proxy-guard:domestic_hold"',1,true) and
+    scoped:find('iifname @direct_hold_ifaces ip6 daddr @domestic6 counter accept comment "proxy-guard:domestic_hold"',1,true) and
+    scoped:find('ip daddr @domestic4 counter accept comment "proxy-guard:domestic_hold"',1,true) and
     scoped:find('ip6 daddr @domestic6 counter accept comment "proxy-guard:domestic_hold"',1,true),
-    'gate and prerouting hold accept domestic destinations during an armed hold')
+    'gate and prerouting hold accept domestic destinations')
+check(scoped:find('add set inet proxy_guard_path direct_hold_ifaces { type ifname; flags timeout; timeout 6s; }',1,true) and
+    scoped:find('add rule inet proxy_guard_path hold_gate4 iifname @direct_hold_ifaces jump hold4',1,true) and
+    scoped:find('add rule inet proxy_guard_path hold_gate6 iifname @direct_hold_ifaces jump hold6',1,true) and
+    scoped:find('add rule inet proxy_guard_path direct_hold ',1,true)~=nil,
+    'domestic dispatch stays behind the expiring direct-hold interface lease')
 local saved_fs=package.loaded['nixio.fs']
 local fake_files={
     ['/usr/share/passwall/rules/chnroute']='1.1.8.0/24\n223.5.5.5\n',
@@ -333,6 +340,20 @@ check(not pw2_domestic:find('1.1.8.0/24',1,true) and
     pw2_domestic:find('add element inet proxy_guard_path domestic4 { 8.8.8.0/24 }',1,true) and
     pw2_domestic:find('add element inet proxy_guard_path domestic6 { 2400:3200::/32 }',1,true),
     'PassWall2 prefers its own chnroute directory and falls back when a file is absent')
+fake_files['/usr/share/passwall/rules/chnroute']=nil
+fake_files['/usr/share/passwall/rules/chnroute6']=nil
+fake_files['/usr/share/passwall2/rules/chnroute']=nil
+fake_files['/usr/share/passwall2/rules/chnroute6']=nil
+local missing_domestic=native.domestic({passwall_path='dual',passwall_foreign_hold=true})
+check(missing_domestic:find('flush set inet proxy_guard_path domestic4',1,true) and
+    missing_domestic:find('flush set inet proxy_guard_path domestic6',1,true) and
+    not missing_domestic:find('add element',1,true),
+    'missing chnroute files clear both sets and keep domestic access fail-closed')
+fake_files['/usr/share/passwall/rules/chnroute']='not-an-ip\n1.1.8.0/33\n'
+fake_files['/usr/share/passwall/rules/chnroute6']='2400:3200::/129\n'
+local invalid_domestic=native.domestic({passwall_path='dual',passwall_foreign_hold=true})
+check(not invalid_domestic:find('add element',1,true),
+    'unusable chnroute contents never populate a domestic allow set')
 package.loaded['nixio.fs']=saved_fs
 check(native.domestic({passwall_path=false,passwall_foreign_hold=true})=='',
     'domestic range loading never runs without a verified PassWall path')

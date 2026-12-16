@@ -69,6 +69,13 @@ assert(worker.policy_stamp(base,{})==worker.policy_stamp(tuned,{}),
 local direct_default=published({enabled='1',mode='guard',passwall_watch='1'})
 assert(direct_default.passwall_direct_hold==false and direct_default.direct_hold==false,
     'direct-only outage hold remains opt-in')
+local default_with_path=core.config({enabled='1',mode='guard',passwall_watch='1'})
+default_with_path.passwall_path='dual'
+captured=nil
+publish(default_with_path,{config_stamp='fast-config-test'})
+assert(captured and captured.fast_config.passwall_direct_hold==false and
+    captured.fast_config.passwall_foreign_hold==false and captured.fast_config.direct_hold==false,
+    'both hold options stay off by default even with a verified PassWall path')
 captured=nil
 local direct=core.config({enabled='1',mode='guard',passwall_watch='1',passwall_direct_hold='1'})
 direct.passwall_path='dual'
@@ -97,4 +104,30 @@ local direct_on=core.config({enabled='1',mode='guard',passwall_watch='1',passwal
 direct_off.passwall_path='dual';direct_on.passwall_path='dual'
 assert(worker.policy_stamp(direct_off,{})==worker.policy_stamp(direct_on,{}),
     'direct-only hold is observation-only once its inert structures are installed')
+local policy_stamp_fn
+for i=1,100 do
+    local name,value=debug.getupvalue(worker.tick,i)
+    if not name then break end
+    if name=='policy_stamp' then policy_stamp_fn=value; break end
+end
+assert(policy_stamp_fn,'worker.policy_stamp upvalue is available')
+local fingerprint_at,original_fingerprint
+for i=1,100 do
+    local name,value=debug.getupvalue(policy_stamp_fn,i)
+    if not name then break end
+    if name=='fingerprint' then fingerprint_at=i; original_fingerprint=value; break end
+end
+assert(fingerprint_at,'policy_stamp fingerprint upvalue is replaceable')
+local inspected
+assert(debug.setupvalue(policy_stamp_fn,fingerprint_at,function(policy)
+    inspected=policy
+    return original_fingerprint(policy)
+end))
+worker.policy_stamp(foreign,{})
+assert(inspected and inspected.schema==4 and inspected.passwall_path_schema==3,
+    'installed PassWall policy requires schema 4 and path schema 3')
+worker.policy_stamp(foreign_no_path,{})
+assert(inspected and inspected.schema==4 and inspected.passwall_path_schema==nil,
+    'policy without a verified PassWall path does not require path schema 3')
+assert(debug.setupvalue(policy_stamp_fn,fingerprint_at,original_fingerprint))
 print('PASS fast-config publish wiring assertions')

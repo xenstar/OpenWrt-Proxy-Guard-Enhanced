@@ -188,9 +188,12 @@ the router; live router configuration unchanged):
 
 | Check | Result |
 |---|---|
-| Unit suites on router | all passing: core 241, fast-config, proof 49, hold 15, verdict 48, PassWall2 verdict 53, REDIRECT 17, runtime profile 15, lock 9, fast-state 398, reconcile 83, inventory 30, rule-wait 26, runtime-binding 12 |
+| Unit suites on router | all passing: core 244, fast-config, proof 51, hold 15, verdict 48, PassWall2 verdict 53, REDIRECT 17, runtime profile 15, lock 9, fast-state 399, reconcile 83, inventory 30, rule-wait 26, runtime-binding 12 |
+| Default/off behavior | both hold options stay off with a verified path; omitted `direct_hold` never leases path interfaces; option-off clears both domestic sets; missing or unusable chnroute files load nothing |
+| Path policy schema | policy stamp requires schema 4 plus path schema 3 only when a verified PassWall path exists; proof rejects a missing gate or hold rule |
 | Real chnroute files on router | IPv4 4314/4314 lines (67,173 bytes) and IPv6 2132/2132 lines (37,337 bytes) accepted; `domestic()` output 111,134 bytes in 0.075 s |
 | Full domestic set transaction | `nft -c -f` passed; isolated unhooked temporary table `pg_fh_validation` applied the 111,342-byte script and was deleted cleanly |
+| Schema-3 upgrade replay | isolated unhooked table `pg_fh_upgrade_check`: legacy layout without domestic sets/rules upgraded in place atomically; 4 domestic-hold rules, both sets loaded (domestic4 set 71,426 bytes, domestic6 set 52,799 bytes), lease initially empty, 1s test lease armed then expired, option-off transaction flushed both sets, temporary table removed |
 | Live router | no Guard or PassWall configuration change, no service restart, no routes or hooks altered |
 
 ## 6. Operational notes and limits
