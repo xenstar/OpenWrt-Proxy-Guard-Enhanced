@@ -6,6 +6,11 @@
 
 ## 1.0.2
 
+### r7
+
+- Version-stamps the LuCI views, translation bundle, and setup module and points the menu at the versioned views, so upgraded browsers fetch fresh assets instead of reusing cached copies from an earlier release.
+- Replaces the per-install mtime refresh workaround; menu, overview, raw configuration, and diagnostics now display the new branding, full version, and repository link immediately after a normal page reload.
+
 ### r6
 
 - Renames the plugin to **Proxy Guard Enhanced** in the LuCI menu, overview, raw configuration page, and package metadata.

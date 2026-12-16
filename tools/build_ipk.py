@@ -9,6 +9,7 @@ MAKEFILE=(ROOT/'package/Makefile').read_text()
 PACKAGE_VERSION=re.search(r'^PKG_VERSION:=(\S+)$',MAKEFILE,re.M).group(1)
 PACKAGE_RELEASE=re.search(r'^PKG_RELEASE:=(\S+)$',MAKEFILE,re.M).group(1)
 VERSION=PACKAGE_VERSION+'-'+PACKAGE_RELEASE
+ASSET_TAG=VERSION.replace('.','_').replace('-','_')
 MAKE_VALUES={'PKG_VERSION':PACKAGE_VERSION,'PKG_RELEASE':PACKAGE_RELEASE}
 EPOCH=1792108800
 BASE_DEPENDS='luci-base, lua, libuci-lua, luci-lib-jsonc, luci-lib-nixio, rpcd-mod-file, firewall4, curl, ca-bundle, ucode, ucode-mod-fs, ucode-mod-uci'
@@ -64,7 +65,17 @@ def main():
             content=normalize_payload(key,path.read_bytes())
             if key in ('www/luci-static/resources/view/proxy-guard/overview.js','www/luci-static/resources/view/proxy-guard/raw.js'):
                 content=content.replace(b'@PROXY_GUARD_VERSION@',VERSION.encode('ascii'))
+            if key=='usr/share/luci/menu.d/luci-app-proxy-guard.json':
+                content=content.replace(b'"proxy-guard/overview"',f'"proxy-guard/overview_{ASSET_TAG}"'.encode('ascii'))
+                content=content.replace(b'"proxy-guard/raw"',f'"proxy-guard/raw_{ASSET_TAG}"'.encode('ascii'))
             files.append(('./'+key,content,mode))
+            if key in ('www/luci-static/resources/proxy_guard_i18n.js','www/luci-static/resources/proxy_guard_setup.js',
+                       'www/luci-static/resources/view/proxy-guard/overview.js','www/luci-static/resources/view/proxy-guard/raw.js'):
+                vkey=key[:-3]+'_'+ASSET_TAG+'.js'
+                vcontent=content
+                for module in ('proxy_guard_i18n','proxy_guard_setup'):
+                    vcontent=vcontent.replace(f"'require {module} as ".encode('ascii'),f"'require {module}_{ASSET_TAG} as ".encode('ascii'))
+                files.append(('./'+vkey,vcontent,mode))
         control=(f'Package: {name}\nVersion: {version}\nArchitecture: all\nMaintainer: Proxy Guard Enhanced contributors\n'
                  f'Section: luci\nPriority: optional\nLicense: MIT\nDepends: {dependencies}\n'
                  f'Installed-Size: {sum(len(x[1]) for x in files)}\nDescription: {description}\n').encode()

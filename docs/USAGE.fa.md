@@ -12,11 +12,11 @@ Proxy Guard را روی روتری با LuCI و firewall4/nftables نصب کنی
 
 نام فایل دانلودشده را وارد کنید. خط نخست IPK را انتخاب می‌کند. برای APK از نام فایل در توضیح خط بعد استفاده کنید.
 
-در نمونه‌ها از نسخه‌های 1.0.2-6 (IPK) و 1.0.2-r6 (APK) استفاده شده است. اگر انتشار دیگری را دریافت کرده‌اید، از نام فایل‌ها و کلید عمومی همان انتشار استفاده کنید.
+در نمونه‌ها از نسخه‌های 1.0.2-7 (IPK) و 1.0.2-r7 (APK) استفاده شده است. اگر انتشار دیگری را دریافت کرده‌اید، از نام فایل‌ها و کلید عمومی همان انتشار استفاده کنید.
 
 ```sh
-PG_PACKAGE=luci-app-proxy-guard_1.0.2-6_all.ipk
-# PG_PACKAGE=luci-app-proxy-guard-1.0.2-r6.apk
+PG_PACKAGE=luci-app-proxy-guard_1.0.2-7_all.ipk
+# PG_PACKAGE=luci-app-proxy-guard-1.0.2-r7.apk
 awk -v f="$PG_PACKAGE" '$2 == f { print; n++ } END { if (n != 1) exit 1 }' SHA256SUMS > SHA256SUMS.selected &&
 sha256sum -c SHA256SUMS.selected
 ```
@@ -39,14 +39,14 @@ sha256sum -c SHA256SUMS.key
 فرمان متناسب با مدیر بستهٔ میان‌افزار را انتخاب کنید. برای APK، کلید عمومی و بستهٔ بررسی‌شده را به `/tmp` منتقل کنید. ابتدا کلید و سپس بسته را نصب کنید. اگر وابستگی‌ها به‌صورت محلی در دسترس‌اند، برای نصب آفلاین از `apk --no-network add` استفاده کنید. پیش از آزمایش محافظت، یک راه مستقل برای مدیریت روتر در نظر بگیرید.
 
 ```sh
-opkg install /tmp/luci-app-proxy-guard_1.0.2-6_all.ipk
+opkg install /tmp/luci-app-proxy-guard_1.0.2-7_all.ipk
 ```
 
 ```sh
 mkdir -p /etc/apk/keys &&
 cp /tmp/proxy-guard-local.pem /etc/apk/keys/proxy-guard-local.pem &&
 chmod 0644 /etc/apk/keys/proxy-guard-local.pem &&
-apk add /tmp/luci-app-proxy-guard-1.0.2-r6.apk
+apk add /tmp/luci-app-proxy-guard-1.0.2-r7.apk
 ```
 
 ```sh

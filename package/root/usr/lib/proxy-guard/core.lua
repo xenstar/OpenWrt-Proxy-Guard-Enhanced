@@ -1,6 +1,6 @@
 -- Pure configuration, state and firewall policy; no network or filesystem effects.
 local M = {}
-M.VERSION = '1.0.2-6'
+M.VERSION = '1.0.2-7'
 M.FAST_LEASE_SECONDS = 6
 local official_host = 'hb.pghb.app'
 local official_url = 'https://' .. official_host .. '/'

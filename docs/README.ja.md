@@ -12,7 +12,7 @@ Proxy Guard は OpenWrt と iStoreOS 向けの LuCI アプリです。保護を�
 
 ## バージョン 1.0.2
 
-このバージョンでは、opkg を使う機種には IPK（`1.0.2-6`）、apk を使う機種には APK（`1.0.2-r6`）を選びます。 [GitHub リリース](https://github.com/beezcheyenna/Proxy-Guard/releases) · [インストールガイド](USAGE.ja.md) · [更新履歴](CHANGELOG.ja.md)
+このバージョンでは、opkg を使う機種には IPK（`1.0.2-7`）、apk を使う機種には APK（`1.0.2-r7`）を選びます。 [GitHub リリース](https://github.com/beezcheyenna/Proxy-Guard/releases) · [インストールガイド](USAGE.ja.md) · [更新履歴](CHANGELOG.ja.md)
 
 対応する nftables 構成で保護機能を有効にし、保護モードとプロキシクライアントのサービス監視を選ぶと、PassWall または PassWall2 のノード切り替え中にプロキシを経由すべき通信を遮断します。切り替え後の転送ルールとプロキシ接続を確認してから通信を再開します。
 

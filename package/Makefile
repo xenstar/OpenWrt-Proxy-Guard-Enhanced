@@ -2,7 +2,9 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=luci-app-proxy-guard
 PKG_VERSION:=1.0.2
-PKG_RELEASE:=6
+PKG_RELEASE:=7
+
+PG_ASSET_TAG:=$(subst .,_,$(PKG_VERSION))_$(PKG_RELEASE)
 
 PKG_LICENSE:=MIT
 PKG_MAINTAINER:=Proxy Guard Enhanced contributors
@@ -45,6 +47,13 @@ endef
 define Package/luci-app-proxy-guard/install
 	$(CP) ./root/* $(1)/
 	sed -i 's/@PROXY_GUARD_VERSION@/$(PKG_VERSION)-$(PKG_RELEASE)/g' $(1)/www/luci-static/resources/view/proxy-guard/overview.js $(1)/www/luci-static/resources/view/proxy-guard/raw.js
+	$(CP) $(1)/www/luci-static/resources/proxy_guard_i18n.js $(1)/www/luci-static/resources/proxy_guard_i18n_$(PG_ASSET_TAG).js
+	$(CP) $(1)/www/luci-static/resources/proxy_guard_setup.js $(1)/www/luci-static/resources/proxy_guard_setup_$(PG_ASSET_TAG).js
+	sed -i 's/proxy_guard_i18n as/proxy_guard_i18n_$(PG_ASSET_TAG) as/' $(1)/www/luci-static/resources/proxy_guard_setup_$(PG_ASSET_TAG).js
+	$(CP) $(1)/www/luci-static/resources/view/proxy-guard/overview.js $(1)/www/luci-static/resources/view/proxy-guard/overview_$(PG_ASSET_TAG).js
+	$(CP) $(1)/www/luci-static/resources/view/proxy-guard/raw.js $(1)/www/luci-static/resources/view/proxy-guard/raw_$(PG_ASSET_TAG).js
+	sed -i -e 's/proxy_guard_i18n as/proxy_guard_i18n_$(PG_ASSET_TAG) as/' -e 's/proxy_guard_setup as/proxy_guard_setup_$(PG_ASSET_TAG) as/' $(1)/www/luci-static/resources/view/proxy-guard/overview_$(PG_ASSET_TAG).js $(1)/www/luci-static/resources/view/proxy-guard/raw_$(PG_ASSET_TAG).js
+	sed -i 's#"proxy-guard/overview"#"proxy-guard/overview_$(PG_ASSET_TAG)"#; s#"proxy-guard/raw"#"proxy-guard/raw_$(PG_ASSET_TAG)"#' $(1)/usr/share/luci/menu.d/luci-app-proxy-guard.json
 	$(call ProxyGuard/FixPermissions,$(1))
 	chmod 600 $(1)/etc/config/proxy_guard
 endef
@@ -163,14 +172,13 @@ chmod 600 /etc/config/proxy_guard || exit 1
 (umask 077; /usr/libexec/proxy-guard-policy-refresh) || exit 1
 rm -f /tmp/luci-indexcache /tmp/luci-indexcache.*
 rm -rf /tmp/luci-modulecache/
-# Static view mtimes are fixed in the package; refresh them per install so
-# browsers revalidate cached LuCI JavaScript after upgrades.
-for pg_asset in overview raw; do
-    pg_file="/www/luci-static/resources/view/proxy-guard/$$pg_asset.js"
+# Versioned asset names already bust browser caches; touch matching files so
+# freshly written copies also update their validators and mtimes.
+for pg_file in /www/luci-static/resources/view/proxy-guard/*.js \
+    /www/luci-static/resources/proxy_guard_i18n*.js \
+    /www/luci-static/resources/proxy_guard_setup*.js; do
     [ ! -f "$$pg_file" ] || touch "$$pg_file"
 done
-[ ! -f /www/luci-static/resources/proxy_guard_i18n.js ] || touch /www/luci-static/resources/proxy_guard_i18n.js
-[ ! -f /www/luci-static/resources/proxy_guard_setup.js ] || touch /www/luci-static/resources/proxy_guard_setup.js
 /etc/init.d/rpcd reload 2>/dev/null || exit 1
 /usr/libexec/proxy-guard-rpc-ready proxy_guard || exit 1
 [ -x /www/cgi-bin/proxy-guard-api ] || exit 1

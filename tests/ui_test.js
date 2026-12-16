@@ -102,8 +102,8 @@ const screen = new Function('view','form','rpc','poll','ui','uci','E','_','pgI18
     const report=JSON.stringify(screen.diagnosticData());
     assert(!/private-password|203\.0\.113\.222|secret|observed|started_at|identity/.test(report),report);
     assert(report.includes('123') && report.includes('log'),'whitelisted measurements and causes retained');
-    screen.lastStatus.version = '1.0.2-6';
-    assert.strictEqual(screen.diagnosticData().version, '1.0.2-6', 'release-qualified version retained');
+    screen.lastStatus.version = packageVersion;
+    assert.strictEqual(screen.diagnosticData().version, packageVersion, 'release-qualified version retained');
 
     fail=true;
     const data=await screen.load(); const layout=await screen.render(data);
