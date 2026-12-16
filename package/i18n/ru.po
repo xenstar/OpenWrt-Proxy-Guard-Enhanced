@@ -296,6 +296,9 @@ msgstr "Блокировка перед проверкой восстановл�
 msgid "Block during startup and proxy failures"
 msgstr "Блокировать доступ при запуске и сбоях прокси"
 
+msgid "Block only foreign IPs during outage holds"
+msgstr "Во время удержания при сбое блокировать только зарубежные IP"
+
 msgid "Block these local ports as well, preventing devices with explicit SOCKS settings from bypassing protection."
 msgstr "Блокируйте эти локальные порты, предотвращая обход защиты устройств с явными настройками SOCKS."
 
@@ -943,6 +946,9 @@ msgstr "Разгрузка потоков включена; блокировка
 
 msgid "Follow selected detection mode"
 msgstr "Следовать выбранному режиму проверки"
+
+msgid "For PassWall and PassWall2 only. During an outage hold, allow PassWall's verified direct destinations plus Chinese IPv4/IPv6 ranges from the installed chnroute and chnroute6 files. All other forwarded TCP/UDP traffic stays blocked; ICMP, external DNS and local proxy ports remain blocked. This keeps direct domestic connections reachable in global proxy mode. Requires the chnroute files, disabled flow offloading and a supported nftables PassWall path."
+msgstr "Только для PassWall и PassWall2. Во время удержания при сбое разрешайте проверенные PassWall прямые назначения, а также диапазоны IPv4/IPv6 Китая из установленных файлов chnroute и chnroute6. Весь остальной перенаправляемый трафик TCP/UDP остаётся заблокированным; ICMP, внешний DNS и локальные порты прокси также блокируются. Это сохраняет доступность прямых внутренних подключений в глобальном режиме прокси. Требуются файлы chnroute, отключённый flow offloading и поддерживаемый режим пересылки PassWall через nftables."
 
 msgid "For PassWall and PassWall2 only. While the guard blocks during a client outage or reload, destinations that the verified PassWall split classifies as direct stay reachable. Proxied and unclassified destinations, ICMP, external DNS and local proxy ports stay blocked. Requires service monitoring and disabled flow offloading."
 msgstr "Только для PassWall и PassWall2. Когда защита блокирует трафик во время сбоя или перезагрузки клиента, остаются доступны только направления, которые проверенная схема разделения PassWall считает прямыми. Проксируемые и неклассифицированные направления, ICMP, внешний DNS и локальные прокси-порты остаются заблокированными. Требуется мониторинг служб и отключённое разгрузочное перенаправление потоков."

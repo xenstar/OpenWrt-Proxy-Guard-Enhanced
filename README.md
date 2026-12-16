@@ -57,10 +57,11 @@ OpenWrt Proxy Guard Enhanced adds bounded holds and a leased direct-only path fo
 ## 💡 Why OpenWrt Proxy Guard Enhanced?
 
 - **🛡️ Keep direct sessions alive during a PassWall outage:** The opt-in `passwall_direct_hold` leases protected LAN interfaces and lets the last verified split pass only destinations classified as direct.
+- **🌏 Block only foreign IPs during a PassWall outage:** The opt-in `passwall_foreign_hold` keeps verified direct destinations plus Chinese IPv4/IPv6 ranges from PassWall's installed `chnroute`/`chnroute6` files reachable during outage holds while other traffic stays blocked.
 - **⏱️ Cap how long protection can block:** The opt-in `fast_hold_enabled` and `fast_hold_seconds` settings release the safety valve at the configured limit until a fresh proxy probe passes.
 - **🔄 Survive a PassWall stop and restart:** Native PassWall table churn triggers a fresh audit without wiping the verified split, while Guard scope changes and PassWall config edits still flush it.
 - **🔒 Stay fail-closed by default:** Direct hold and bounded hold are opt-in. Proxied and unclassified traffic remain blocked during a hold.
-- **⬆️ Upgrade cleanly:** Policy schema 4 and PassWall path schema 2 protect the new chains and sets during package upgrades, and proof checks accept proxy-only local PassWall jumps.
+- **⬆️ Upgrade cleanly:** Policy schema 4 and PassWall path schema 3 protect the new chains and sets during package upgrades, and proof checks accept proxy-only local PassWall jumps.
 - **📦 Build safe IPKs:** Text package files are normalized to LF so an OpenWrt `fw4` include cannot fail from CRLF line endings.
 
 <div align="right">
@@ -78,10 +79,11 @@ Every feature in this table exists only in OpenWrt Proxy Guard Enhanced. The mai
 | Bounded recovery hold (`fast_hold_enabled`) | ❌ No | ✅ Yes | Caps how long a failed proxy can block protected devices. At the limit, traffic is released until a fresh probe succeeds. |
 | Configurable hold limit (`fast_hold_seconds`) | ❌ No | ✅ Yes (default 300s, range 10-86400s) | Sets the maximum hold duration used by bounded recovery hold. |
 | Direct-only outage hold (`passwall_direct_hold`) | ❌ No | ✅ Yes (opt-in) | Keeps destinations classified as direct reachable during a PassWall outage while proxied and unclassified traffic stay blocked. |
+| Foreign-only outage hold (`passwall_foreign_hold`) | ❌ No | ✅ Yes (opt-in) | During an outage hold, keeps verified direct destinations plus Chinese IPv4/IPv6 ranges from PassWall's installed `chnroute` and `chnroute6` files reachable while other forwarded traffic stays blocked. |
 | Leased interface safety (`direct_hold_ifaces`) | ❌ No | ✅ Yes | Renews a 6-second lease while the guard runs; the direct path expires automatically if the guard stops renewing it. |
 | Verified split preservation across PassWall stop/restart | ❌ No (flushes split) | ✅ Yes | Keeps the verified split across native PassWall table churn when PassWall configuration and Guard scope are unchanged. |
 | Separate native and Guard scope tokens | ❌ No (single scope token) | ✅ Yes (`pw-native-change` + `pw-scope-change`) | PassWall restarts preserve the split; Guard scope and PassWall config edits still fail closed. |
-| Upgrade-safe hold policy | ❌ No | ✅ Yes (policy schema 4, path schema 2) | Installs the full hold policy once on upgrade and keeps hold-open elements out of the policy fingerprint. |
+| Upgrade-safe hold policy | ❌ No | ✅ Yes (policy schema 4, path schema 3) | Installs the full hold policy once on upgrade and keeps hold-open elements out of the policy fingerprint. |
 | Proxy-only local PassWall jump support | ❌ No | ✅ Yes | Proof and verdict checks accept proxy-only local PassWall jumps. |
 | LuCI control, config schema, defaults, and translations | ❌ No | ✅ Yes (en/fa/ja/ru/zh-cn) | Enables and documents the direct-hold option in the Proxy Guard overview. |
 | LF-normalized IPK text payloads | ❌ No (uses checkout line endings) | ✅ Yes | Prevents CRLF line endings from breaking the `fw4` include on OpenWrt. |
@@ -103,6 +105,7 @@ See [docs/OUR_CHANGES.md](docs/OUR_CHANGES.md) for the complete test list and ro
 3. Enable the features you need:
    - `fast_hold_enabled` and `fast_hold_seconds` to cap a long hold.
    - `passwall_direct_hold` to allow direct destinations while PassWall is unavailable.
+   - `passwall_foreign_hold` to block only foreign IPs during outage holds, keeping verified direct and domestic Chinese destinations reachable.
 4. Save and Apply, then verify one client's traffic path before relying on the hold.
 
 Build the IPK from this repository:

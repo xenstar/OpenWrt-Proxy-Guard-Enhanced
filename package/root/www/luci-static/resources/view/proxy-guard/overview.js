@@ -702,6 +702,9 @@ return view.extend({
         o = s.taboption('fast', form.Flag, 'passwall_direct_hold', _("Allow direct traffic during outage holds"),
             _("For PassWall and PassWall2 only. While the guard blocks during a client outage or reload, destinations that the verified PassWall split classifies as direct stay reachable. Proxied and unclassified destinations, ICMP, external DNS and local proxy ports stay blocked. Requires service monitoring and disabled flow offloading."));
         o.depends('passwall_watch', '1'); o.default = '0'; o.rmempty = false; o.retain = true;
+        o = s.taboption('fast', form.Flag, 'passwall_foreign_hold', _("Block only foreign IPs during outage holds"),
+            _("For PassWall and PassWall2 only. During an outage hold, allow PassWall's verified direct destinations plus Chinese IPv4/IPv6 ranges from the installed chnroute and chnroute6 files. All other forwarded TCP/UDP traffic stays blocked; ICMP, external DNS and local proxy ports remain blocked. This keeps direct domestic connections reachable in global proxy mode. Requires the chnroute files, disabled flow offloading and a supported nftables PassWall path."));
+        o.depends('passwall_watch', '1'); o.default = '0'; o.rmempty = false; o.retain = true;
         o = s.taboption('fast', form.Flag, 'boot_guard', _("Enable boot protection"),
             _("At boot or activation, block protected devices until the selected client configured services start, then wait without external probes. Validate the proxy before restoring access and beginning enhanced monitoring. Router, LAN and DNS remain available."));
         o.depends('passwall_watch', '1'); o.default = '0'; o.rmempty = false; o.retain = true;

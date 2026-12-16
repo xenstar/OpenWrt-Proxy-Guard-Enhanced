@@ -296,6 +296,9 @@ msgstr "Block before recovery checks"
 msgid "Block during startup and proxy failures"
 msgstr "Block during startup and proxy failures"
 
+msgid "Block only foreign IPs during outage holds"
+msgstr "Block only foreign IPs during outage holds"
+
 msgid "Block these local ports as well, preventing devices with explicit SOCKS settings from bypassing protection."
 msgstr "Block these local ports as well, preventing devices with explicit SOCKS settings from bypassing protection."
 
@@ -943,6 +946,9 @@ msgstr "Flow offloading is enabled; blocking existing connections cannot be guar
 
 msgid "Follow selected detection mode"
 msgstr "Follow selected detection mode"
+
+msgid "For PassWall and PassWall2 only. During an outage hold, allow PassWall's verified direct destinations plus Chinese IPv4/IPv6 ranges from the installed chnroute and chnroute6 files. All other forwarded TCP/UDP traffic stays blocked; ICMP, external DNS and local proxy ports remain blocked. This keeps direct domestic connections reachable in global proxy mode. Requires the chnroute files, disabled flow offloading and a supported nftables PassWall path."
+msgstr "For PassWall and PassWall2 only. During an outage hold, allow PassWall's verified direct destinations plus Chinese IPv4/IPv6 ranges from the installed chnroute and chnroute6 files. All other forwarded TCP/UDP traffic stays blocked; ICMP, external DNS and local proxy ports remain blocked. This keeps direct domestic connections reachable in global proxy mode. Requires the chnroute files, disabled flow offloading and a supported nftables PassWall path."
 
 msgid "For PassWall and PassWall2 only. While the guard blocks during a client outage or reload, destinations that the verified PassWall split classifies as direct stay reachable. Proxied and unclassified destinations, ICMP, external DNS and local proxy ports stay blocked. Requires service monitoring and disabled flow offloading."
 msgstr "For PassWall and PassWall2 only. While the guard blocks during a client outage or reload, destinations that the verified PassWall split classifies as direct stay reachable. Proxied and unclassified destinations, ICMP, external DNS and local proxy ports stay blocked. Requires service monitoring and disabled flow offloading."

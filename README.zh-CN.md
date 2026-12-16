@@ -61,10 +61,11 @@ OpenWrt 代理防护增强版 针对这些情况新增了限时保持和租约�
 ## 💡 为什么选择 OpenWrt 代理防护增强版？
 
 - **🛡️ 在 PassWall 断网期间保持直连会话：** 可选的 `passwall_direct_hold` 会为受保护的 LAN 接口续租，并仅放行上一次已验证分流中标记为直连的目标。
+- **🌏 在 PassWall 断网期间仅阻断境外 IP：** 可选的 `passwall_foreign_hold` 在故障保持期间保持已验证的直连目标，以及 PassWall 已安装的 `chnroute`/`chnroute6` 文件中的中国 IPv4/IPv6 地址段可达，同时继续阻断其余流量。
 - **⏱️ 限制保护机制的最长阻断时间：** 可选的 `fast_hold_enabled` 和 `fast_hold_seconds` 会在达到配置上限时释放流量（相当于打开安全阀），直到新的代理探测通过。
 - **🔄 挺过 PassWall 停止和重启：** PassWall 原生表变更会触发重新审计，但不会清空已验证的分流；Guard 作用域变更和 PassWall 配置修改仍会清空分流。
 - **🔒 默认保持故障关闭（fail-closed）：** 直连保持和限时保持均为可选功能。保持期间，代理流量和未分类流量仍会被阻断。
-- **⬆️ 平滑升级：** 策略架构 4（policy schema 4）和 PassWall 路径架构 2（path schema 2）会在软件包升级时保护新增的链和集合，证明检查也接受仅含代理的本地 PassWall 跳转。
+- **⬆️ 平滑升级：** 策略架构 4（policy schema 4）和 PassWall 路径架构 3（path schema 3）会在软件包升级时保护新增的链和集合，证明检查也接受仅含代理的本地 PassWall 跳转。
 - **📦 构建安全的 IPK：** 软件包文本文件统一规范为 LF 换行，避免 CRLF 行尾导致 OpenWrt 的 `fw4` include 失败。
 
 <div align="right">
@@ -84,10 +85,11 @@ OpenWrt 代理防护增强版 针对这些情况新增了限时保持和租约�
 | 限时恢复保持（`fast_hold_enabled`） | ❌ 不支持 | ✅ 支持 | 限制代理故障时受保护设备被阻断的最长时间。达到上限后会放行流量，直到新的探测成功。 |
 | 可配置的保持上限（`fast_hold_seconds`） | ❌ 不支持 | ✅ 支持（默认 300 秒，范围 10-86400 秒） | 设置限时恢复保持使用的最长持续时间。 |
 | 断网期间仅直连保持（`passwall_direct_hold`） | ❌ 不支持 | ✅ 支持（可选） | 在 PassWall 断网期间保持标记为直连的目标可达，同时继续阻断代理流量和未分类流量。 |
+| 断网期间仅阻断境外 IP（`passwall_foreign_hold`） | ❌ 不支持 | ✅ 支持（可选） | 故障保持期间保持已验证的直连目标，以及 PassWall 已安装的 `chnroute` 和 `chnroute6` 文件中的中国 IPv4/IPv6 地址段可达，同时继续阻断其余转发流量。 |
 | 接口租约保护（`direct_hold_ifaces`） | ❌ 不支持 | ✅ 支持 | Guard 运行期间持续续期 6 秒租约；如果 Guard 停止续期，直连通道会自动失效。 |
 | 在 PassWall 停止/重启时保留已验证分流 | ❌ 不支持（会清空分流） | ✅ 支持 | 当 PassWall 配置和 Guard 作用域未变化时，PassWall 原生表变更不会清空已验证的分流。 |
 | 分离的原生与 Guard 作用域令牌 | ❌ 不支持（单一作用域令牌） | ✅ 支持（`pw-native-change` + `pw-scope-change`） | PassWall 重启会保留分流；Guard 作用域和 PassWall 配置修改仍会故障关闭。 |
-| 升级安全的保持策略 | ❌ 不支持 | ✅ 支持（策略架构 4、路径架构 2） | 升级时一次性安装完整的保持策略，并让保持开启相关元素不参与策略指纹计算。 |
+| 升级安全的保持策略 | ❌ 不支持 | ✅ 支持（策略架构 4、路径架构 3） | 升级时一次性安装完整的保持策略，并让保持开启相关元素不参与策略指纹计算。 |
 | 支持仅代理的本地 PassWall 跳转 | ❌ 不支持 | ✅ 支持 | 证明与判定检查接受仅含代理的本地 PassWall 跳转。 |
 | LuCI 控制、配置架构、默认值与翻译 | ❌ 不支持 | ✅ 支持（en/fa/ja/ru/zh-cn） | 在 Proxy Guard 概览页中启用并说明直连保持选项。 |
 | IPK 文本载荷统一为 LF 换行 | ❌ 不支持（沿用检出时的行尾） | ✅ 支持 | 防止 CRLF 行尾破坏 OpenWrt 上的 `fw4` include。 |
@@ -111,6 +113,7 @@ OpenWrt 代理防护增强版 针对这些情况新增了限时保持和租约�
 3. 按需启用功能：
    - 使用 `fast_hold_enabled` 和 `fast_hold_seconds` 限制过长的保持时间。
    - 使用 `passwall_direct_hold` 在 PassWall 不可用时允许访问直连目标。
+   - 使用 `passwall_foreign_hold` 在故障保持期间仅阻断境外 IP，保持已验证的直连目标和中国国内目标可达。
 4. 保存并应用，然后在依赖保持功能前先验证一台客户端的流量走向。
 
 从本仓库构建 IPK：

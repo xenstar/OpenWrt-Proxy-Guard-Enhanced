@@ -36,6 +36,9 @@ function M.scope(c,devices,reset)
             cmd('flush','set',set)
             if #values>0 then cmd('add','element',set,'{ '..table.concat(values,', ')..' }') end
         end
+        local domestic='domestic'..family
+        cmd('add','set',domestic,'{ type '..kind..'; flags interval; auto-merge; }')
+        if reset then cmd('flush','set',domestic) end
     end
     cmd('add','set','direct_hold_ifaces','{ type ifname; flags timeout; timeout '..core.FAST_LEASE_SECONDS..'s; }')
     if reset then cmd('flush','set','direct_hold_ifaces') end
@@ -47,12 +50,15 @@ function M.scope(c,devices,reset)
         cmd('add','chain','gate'..f);cmd('flush','chain','gate'..f)
         cmd('add','rule','gate'..f,'ct direction original ct status dnat counter drop comment "proxy-guard:external_dnat"')
         cmd('add','rule','gate'..f,'jump dns_split')
+        local selector=f==4 and 'ip' or 'ip6'
+        cmd('add','rule','gate'..f,'iifname @direct_hold_ifaces '..selector..' daddr @domestic'..f..' counter accept comment "proxy-guard:domestic_hold"')
         cmd('add','rule','gate'..f,'jump split'..f)
         cmd('add','rule','gate'..f,'counter drop comment "proxy-guard:unclassified"')
         -- Direct-only outage hold: only an interface leased by the fast
         -- watcher enters the verified split at prerouting, before PassWall.
         cmd('add','chain','hold'..f);cmd('flush','chain','hold'..f)
         cmd('add','rule','hold'..f,'ct direction original ct status dnat counter drop comment "proxy-guard:external_dnat"')
+        cmd('add','rule','hold'..f,selector..' daddr @domestic'..f..' counter accept comment "proxy-guard:domestic_hold"')
         cmd('add','rule','hold'..f,'jump split'..f)
         cmd('add','rule','hold'..f,'counter drop comment "proxy-guard:direct_hold_unclassified"')
         cmd('add','chain','hold_gate'..f);cmd('flush','chain','hold_gate'..f)
@@ -154,5 +160,53 @@ function M.sync(c,p,up,command,write)
         fs.readfile(run..'pw-full-busy')==ticket)) then return true end
     if second and identity=='' then return false,'等待 PassWall2 当前 nftables 转发规则就绪' end
     return false, old and old.epoch==p.epoch and old.control==control and old.closed and old.error or nil
+end
+-- Domestic (China) address ranges from PassWall's own read-only chnroute files.
+-- Values are validated as IPv4/IPv6 CIDRs before they can enter the private set.
+function M.domestic_values(data,family)
+    local core=require 'proxy-guard.core'
+    local values,seen={},{}
+    if type(data)~='string' then return values end
+    for line in data:gmatch('[^\r\n]+') do
+        line=line:match('^%s*(.-)%s*$')
+        if line~='' and line:sub(1,1)~='#' and core.cidr(line,family) and not seen[line] then
+            seen[line]=true
+            values[#values+1]=line
+            if #values>=65536 then break end
+        end
+    end
+    return values
+end
+
+local function domestic_roots(c)
+    local passwall2=c.passwall_path and c.passwall_path:sub(1,4)=='pw2-'
+    return passwall2 and {'/usr/share/passwall2/rules/','/usr/share/passwall/rules/'} or
+        {'/usr/share/passwall/rules/','/usr/share/passwall2/rules/'}
+end
+
+function M.domestic(c)
+    if not c.passwall_path then return '' end
+    local lines={}
+    for _,family in ipairs({4,6}) do
+        lines[#lines+1]='flush set inet proxy_guard_path domestic'..family
+    end
+    if c.passwall_foreign_hold then
+        local ok,fs=pcall(require,'nixio.fs')
+        if ok and fs and fs.readfile then
+            for _,family in ipairs({4,6}) do
+                local name=family==4 and 'chnroute' or 'chnroute6'
+                local values={}
+                for _,base in ipairs(domestic_roots(c)) do
+                    local data=fs.readfile(base..name)
+                    values=M.domestic_values(data,family)
+                    if #values>0 then break end
+                end
+                if #values>0 then
+                    lines[#lines+1]='add element inet proxy_guard_path domestic'..family..' { '..table.concat(values,', ')..' }'
+                end
+            end
+        end
+    end
+    return table.concat(lines,'\n')..'\n'
 end
 return M

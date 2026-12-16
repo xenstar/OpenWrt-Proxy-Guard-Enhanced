@@ -296,6 +296,9 @@ msgstr "復旧確認前に遮断して待機"
 msgid "Block during startup and proxy failures"
 msgstr "起動時およびプロキシ障害時に接続を遮断"
 
+msgid "Block only foreign IPs during outage holds"
+msgstr "障害ホールド中は海外 IP のみブロック"
+
 msgid "Block these local ports as well, preventing devices with explicit SOCKS settings from bypassing protection."
 msgstr "遮断時にはこれらのローカルポートも遮断し、SOCKS を明示設定した端末による迂回接続を防ぎます。"
 
@@ -943,6 +946,9 @@ msgstr "フローオフロードが有効なため、既存接続の遮断を保
 
 msgid "Follow selected detection mode"
 msgstr "選択した検査モードに従う"
+
+msgid "For PassWall and PassWall2 only. During an outage hold, allow PassWall's verified direct destinations plus Chinese IPv4/IPv6 ranges from the installed chnroute and chnroute6 files. All other forwarded TCP/UDP traffic stays blocked; ICMP, external DNS and local proxy ports remain blocked. This keeps direct domestic connections reachable in global proxy mode. Requires the chnroute files, disabled flow offloading and a supported nftables PassWall path."
+msgstr "PassWall と PassWall2 専用です。障害ホールド中、PassWall が検証した直接配信先と、インストール済みの chnroute／chnroute6 ファイルにある中国の IPv4/IPv6 範囲を許可します。その他の転送 TCP/UDP トラフィックは引き続きブロックし、ICMP、外部 DNS、ローカルプロキシポートもブロックしたままです。グローバルプロキシモードで国内の直接接続を維持できます。chnroute ファイルが必要で、フローオフロードを無効にし、対応する nftables PassWall 転送方式が必要です。"
 
 msgid "For PassWall and PassWall2 only. While the guard blocks during a client outage or reload, destinations that the verified PassWall split classifies as direct stay reachable. Proxied and unclassified destinations, ICMP, external DNS and local proxy ports stay blocked. Requires service monitoring and disabled flow offloading."
 msgstr "PassWall および PassWall2 専用です。クライアントの停止や再読み込み中にガードが遮断している間、検証済みの PassWall 分流で直接通信と判定された宛先のみ接続を維持します。プロキシ・未分類の宛先、ICMP、外部 DNS、ローカルプロキシポートは遮断されたままです。サービスの監視が必要で、フローオフロードは無効にしてください。"

@@ -54,12 +54,13 @@ function fixed() {
     for (let name in ['gate4','gate6','split4','split6','dns_split','hold_gate4','hold_gate6','hold4','hold6'])
         push(rows,{chain:{family:'inet',table,name}});
     function rule(chain,expr) { push(rows,{rule:{family:'inet',table,chain,handle:length(rows)+1,expr}}); }
-    for (let g in ['gate4','gate6']) for(let i=0;i<4;i++) rule(g,[{counter:{bytes:i,packets:i}},{drop:null}]);
+    for (let g in ['gate4','gate6']) for(let i=0;i<5;i++) rule(g,[{counter:{bytes:i,packets:i}},{drop:null}]);
     rule('forward',[{jump:{target:'gate4'}}]); rule('split4',[{accept:null}]);
     for (let g in ['hold_gate4','hold_gate6']) rule(g,[{jump:{target:'hold'}}]);
-    for (let g in ['hold4','hold6']) for(let i=0;i<3;i++) rule(g,[{counter:{bytes:i,packets:i}},{drop:null}]);
+    for (let g in ['hold4','hold6']) for(let i=0;i<4;i++) rule(g,[{counter:{bytes:i,packets:i}},{drop:null}]);
     rule('direct_hold',[{jump:{target:'hold_gate4'}}]);
     for (let name in ['sources4','sources6','local4','local6']) push(rows,{set:{family:'inet',table,name,type:substr(name,-1)=='4'?'ipv4_addr':'ipv6_addr',flags:['interval'],elem:substr(name,-1)=='4'?['192.0.2.1','192.0.2.2']:['2001:db8::1']}});
+    for (let name in ['domestic4','domestic6']) push(rows,{set:{family:'inet',table,name,type:substr(name,-1)=='4'?'ipv4_addr':'ipv6_addr',flags:['interval'],elem:substr(name,-1)=='4'?['1.1.8.0/24']:['2400:3200::/32']}});
     push(rows,{set:{family:'inet',table,name:'direct_hold_ifaces',type:'ifname',flags:['timeout']}});
     return rows;
 }
@@ -84,6 +85,8 @@ check(signature(fs)!=baseline,'actual forwarding instructions participate');
 function rejected(rows) { try { signature(rows); return false; } catch(e){return true;} }
 check(rejected(filter(fixed(),r=>!r.chain || r.chain.name!='gate6')),'missing permanent chain');
 check(rejected(filter(fixed(),r=>!r.set || r.set.name!='local6')),'missing fixed address set');
+check(rejected(filter(fixed(),r=>!r.set || r.set.name!='domestic4')),'missing domestic IPv4 scope');
+check(rejected(filter(fixed(),r=>!r.set || r.set.name!='domestic6')),'missing domestic IPv6 scope');
 fs=fixed();fs[0].chain.prio=0;check(rejected(fs),'wrong base hook priority');
 fs=fixed();push(fs,{chain:{family:'inet',table,name:'extra',hook:'forward'}});check(rejected(fs),'unexpected private base chain');
 fs=fixed();filter(fs,r=>r.chain&&r.chain.name=='direct_hold')[0].chain.prio=-150;check(rejected(fs),'direct-hold hook must run before PassWall');

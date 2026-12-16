@@ -909,7 +909,9 @@ const messages = {
     "等待 PassWall2 当前 nftables 转发规则就绪": "Waiting for the current PassWall2 nftables forwarding rules",
     "无法核验代理客户端转发方式": "Could not verify how the proxy client forwards traffic",
     "中断保持期间允许直连流量": "Allow direct traffic during outage holds",
-    "仅适用于 PassWall 和 PassWall2。当防护在客户端中断或重载期间阻断时，经校验的 PassWall 分流判定为直连的目标仍可访问；代理、未分类目标、ICMP、外部 DNS 和本地代理端口保持阻断。需要开启服务监视并禁用流量卸载。": "For PassWall and PassWall2 only. While the guard blocks during a client outage or reload, destinations that the verified PassWall split classifies as direct stay reachable. Proxied and unclassified destinations, ICMP, external DNS and local proxy ports stay blocked. Requires service monitoring and disabled flow offloading."
+    "仅适用于 PassWall 和 PassWall2。当防护在客户端中断或重载期间阻断时，经校验的 PassWall 分流判定为直连的目标仍可访问；代理、未分类目标、ICMP、外部 DNS 和本地代理端口保持阻断。需要开启服务监视并禁用流量卸载。": "For PassWall and PassWall2 only. While the guard blocks during a client outage or reload, destinations that the verified PassWall split classifies as direct stay reachable. Proxied and unclassified destinations, ICMP, external DNS and local proxy ports stay blocked. Requires service monitoring and disabled flow offloading.",
+    "故障保持期间仅阻断境外 IP": "Block only foreign IPs during outage holds",
+    "仅适用于 PassWall 和 PassWall2。故障保持期间，允许 PassWall 已验证的直连目标，以及已安装的 chnroute 和 chnroute6 文件中的中国 IPv4/IPv6 地址段；其余转发的 TCP/UDP 流量继续阻断，ICMP、外部 DNS 和本地代理端口保持阻断。这样可在全局代理模式下保留国内直连。需要存在 chnroute 文件、关闭流量卸载，并使用受支持的 nftables PassWall 转发方式。": "For PassWall and PassWall2 only. During an outage hold, allow PassWall's verified direct destinations plus Chinese IPv4/IPv6 ranges from the installed chnroute and chnroute6 files. All other forwarded TCP/UDP traffic stays blocked; ICMP, external DNS and local proxy ports remain blocked. This keeps direct domestic connections reachable in global proxy mode. Requires the chnroute files, disabled flow offloading and a supported nftables PassWall path."
 };
 const pattern = new RegExp(Object.keys(messages).sort((a, b) => b.length - a.length).map(value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
 

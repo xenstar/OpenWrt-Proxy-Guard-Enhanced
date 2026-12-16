@@ -296,6 +296,9 @@ msgstr "مسدودسازی پیش از بررسی‌های بازیابی"
 msgid "Block during startup and proxy failures"
 msgstr "مسدود کردن دسترسی هنگام راه‌اندازی و اختلال پراکسی"
 
+msgid "Block only foreign IPs during outage holds"
+msgstr "در نگهداشت قطعی فقط IPهای خارجی مسدود شوند"
+
 msgid "Block these local ports as well, preventing devices with explicit SOCKS settings from bypassing protection."
 msgstr "این پورت های محلی را نیز مسدود کنید و از دستگاه هایی با تنظیمات صریح SOCKS از دور زدن محافظت جلوگیری کنید."
 
@@ -943,6 +946,9 @@ msgstr "تخلیهٔ جریان فعال است؛ مسدودسازی اتصال�
 
 msgid "Follow selected detection mode"
 msgstr "پیروی از حالت بررسی انتخاب‌شده"
+
+msgid "For PassWall and PassWall2 only. During an outage hold, allow PassWall's verified direct destinations plus Chinese IPv4/IPv6 ranges from the installed chnroute and chnroute6 files. All other forwarded TCP/UDP traffic stays blocked; ICMP, external DNS and local proxy ports remain blocked. This keeps direct domestic connections reachable in global proxy mode. Requires the chnroute files, disabled flow offloading and a supported nftables PassWall path."
+msgstr "فقط برای PassWall و PassWall2. در طول نگهداشت قطعی، مقصدهای مستقیم تأییدشدهٔ PassWall به‌همراه محدوده‌های IPv4/IPv6 چین از فایل‌های نصب‌شدهٔ chnroute و chnroute6 مجاز می‌شوند. سایر ترافیک TCP/UDP ارسال‌شده مسدود می‌ماند؛ ICMP، DNS خارجی و پورت‌های محلی پراکسی نیز مسدود هستند. این گزینه اتصال‌های مستقیم داخلی را در حالت پراکسی سراسری در دسترس نگه می‌دارد. به فایل‌های chnroute، غیرفعال بودن flow offloading و مسیر انتقال پشتیبانی‌شدهٔ PassWall با nftables نیاز دارد."
 
 msgid "For PassWall and PassWall2 only. While the guard blocks during a client outage or reload, destinations that the verified PassWall split classifies as direct stay reachable. Proxied and unclassified destinations, ICMP, external DNS and local proxy ports stay blocked. Requires service monitoring and disabled flow offloading."
 msgstr "فقط برای PassWall و PassWall2. هنگامی که نگهبان در زمان قطعی یا بارگذاری مجدد کلاینت مسدود می‌کند، مقصدهایی که تفکیک تأییدشده PassWall مستقیم تشخیص می‌دهد در دسترس می‌مانند. مقصدهای پروکسی و طبقه‌بندی‌نشده، ICMP، DNS خارجی و پورت‌های پروکسی محلی مسدود می‌مانند. نیازمند پایش سرویس و غیرفعال بودن بارگذاری جریان‌هاست."

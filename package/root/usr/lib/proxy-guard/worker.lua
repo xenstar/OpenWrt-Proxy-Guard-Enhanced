@@ -212,11 +212,11 @@ local function policy_stamp(c,devices)
     local ingress={}
     for name,d in pairs(devices) do ingress[name]={kind=d.kind,index=d.index,pending=d.pending,bridge_filter_mac=d.bridge_filter_mac} end
     -- schema 4 adds the leased direct-hold gate to the installed policy and
-    -- path schema 2 adds its private hold chain. Force one policy replacement
-    -- on upgrade so an older live table cannot silently lack them;
-    -- observation-only tuning must not do so.
+    -- path schema 3 adds its private domestic outage-hold scope. Force one
+    -- policy replacement on upgrade so an older live table cannot silently
+    -- lack them; observation-only tuning must not do so.
     local policy={version=core.VERSION,schema=4,devices=ingress}
-    if c.passwall_path then policy.passwall_path_schema=2 end
+    if c.passwall_path then policy.passwall_path_schema=3 end
     -- Settings that only govern observation must not reset packet permits.
     local observation_only={debug=true,log_kib=true,resource_monitor=true,
         diagnostics_enabled=true,diagnostics_interval=true,diagnostics_ttl=true,ipv6_scope_mode=true}
@@ -492,6 +492,7 @@ local function install_policy(c,devices,stamp)
     os.remove(run..'/pw-full-request');os.remove(run..'/pw-full-busy')
     local definition=core.rules(c,devices)
     local scope=passwall_path.scope(c,devices,true)
+    local domestic=passwall_path.domestic(c)
     if scope=='' then
         os.remove(run..'/pw-watch-request')
         os.remove(run..'/pw-watch-ready')
@@ -522,10 +523,10 @@ local function install_policy(c,devices,stamp)
         local revoke='flush set inet proxy_guard healthy_ifaces\n'
         if c.passwall_watch then revoke=revoke..'flush set inet proxy_guard service_ifaces\n' end
         if c.schedule_enabled then revoke=revoke..'flush set inet proxy_guard healthy_times\n' end
-        policy_transaction('install',core.bootstrap(c,devices)..scope..revoke,persistent,path_epoch)
+        policy_transaction('install',core.bootstrap(c,devices)..scope..domestic..revoke,persistent,path_epoch)
     else
         -- Unknown or damaged tables cannot be accepted as a trusted baseline.
-        policy_transaction('install',definition..scope,bootstrap(c,devices),path_epoch)
+        policy_transaction('install',definition..scope..domestic,bootstrap(c,devices),path_epoch)
     end
     local actual=table_state(nil,c.passwall_path~=nil)
     assert(actual.exists and actual.signature,actual.error or '无法核验刚安装的规则')
@@ -615,7 +616,8 @@ local function publish(c,s)
     local policy=c.mode=='guard' and decoded(policy_path) or nil
     s.fast_config={enabled=c.passwall_watch,services_watch=c.passwall_watch,mode=c.mode,interfaces=fast_interfaces,
         clock_watch=c.enabled and c.mode=='guard' and c.schedule_enabled,socks_port=c.socks_port,passwall_path=c.passwall_path,
-        passwall_direct_hold=c.passwall_direct_hold,direct_hold=c.passwall_direct_hold and c.passwall_path~=nil,
+        passwall_direct_hold=c.passwall_direct_hold,passwall_foreign_hold=c.passwall_foreign_hold,
+        direct_hold=(c.passwall_direct_hold or c.passwall_foreign_hold) and c.passwall_path~=nil,
         policy_epoch=policy and policy.epoch,policy_instance=policy and policy.instance,
         heartbeat_raw_stamp=c.heartbeat_enabled and c._raw_stamp or nil,
         -- The user configuration stays identifiable while PassWall rebuilds its

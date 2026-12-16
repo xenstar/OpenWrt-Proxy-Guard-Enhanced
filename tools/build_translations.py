@@ -19,7 +19,12 @@ def inputs():
 
 
 def hashes(paths):
-    return {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}
+    return {p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}
+
+
+def write_lf(path, text):
+    with path.open('w', encoding='utf-8', newline='\n') as handle:
+        handle.write(text)
 
 
 def verify():
@@ -54,7 +59,7 @@ def compile_catalog(po2lmo, rows, language, column):
     content = '# Generated from messages.tsv; use tools/build_translations.py.\nmsgid ""\nmsgstr ' + json.dumps(header) + '\n\n'
     content += '\n\n'.join('msgid ' + json.dumps(key, ensure_ascii=False) + '\nmsgstr ' + json.dumps(value, ensure_ascii=False)
                            for key, value in sorted(catalog.items())) + '\n'
-    po.write_text(content)
+    write_lf(po, content)
     lmo = ROOT / 'package/root/usr/lib/lua/luci/i18n' / ('proxy-guard.' + language + '.lmo')
     lmo.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run([po2lmo, str(po), str(lmo)], check=True)
@@ -96,9 +101,9 @@ def build(po2lmo):
     for language, column in LANGUAGES:
         outputs.extend(compile_catalog(po2lmo, rows, language, column))
     runtime = BASE / 'proxy_guard_i18n.js'
-    runtime.write_text(runtime_module(rows))
+    write_lf(runtime, runtime_module(rows))
     outputs.append(runtime)
-    (CATALOG / 'generated.json').write_text(json.dumps({
+    write_lf(CATALOG / 'generated.json', json.dumps({
         'inputs': hashes(inputs()), 'files': hashes(outputs)
     }, indent=2) + '\n')
     verify()

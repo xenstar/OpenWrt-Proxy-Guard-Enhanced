@@ -23,15 +23,16 @@ Every feature in this table exists only in OpenWrt Proxy Guard Enhanced. The mai
 | Bounded recovery hold (`fast_hold_enabled`) | ❌ No | ✅ Yes | Caps how long a failed proxy can block protected devices; releases traffic at the limit until a fresh probe succeeds. |
 | Configurable hold limit (`fast_hold_seconds`) | ❌ No | ✅ Yes (default 300s, range 10-86400s) | Sets the maximum hold duration for bounded recovery hold. |
 | Direct-only outage hold (`passwall_direct_hold`) | ❌ No | ✅ Yes (opt-in) | Keeps destinations classified as direct reachable during a PassWall outage while proxied and unclassified traffic stay blocked. |
+| Foreign-only outage hold (`passwall_foreign_hold`) | ❌ No | ✅ Yes (opt-in) | During an outage hold, keeps verified direct destinations plus Chinese IPv4/IPv6 ranges from PassWall's installed `chnroute`/`chnroute6` files reachable while other forwarded traffic stays blocked. |
 | Leased interface safety (`direct_hold_ifaces`) | ❌ No | ✅ Yes | Renews a 6-second lease while the guard runs; the direct path expires automatically if the guard stops renewing it. |
 | Verified split preservation across PassWall stop/restart | ❌ No (flushes split) | ✅ Yes | Keeps the verified split across native PassWall table churn when PassWall configuration and Guard scope are unchanged. |
 | Separate native and Guard scope tokens | ❌ No (single scope token) | ✅ Yes (`pw-native-change` + `pw-scope-change`) | PassWall restarts preserve the split; Guard scope and PassWall config edits still fail closed. |
-| Upgrade-safe hold policy | ❌ No | ✅ Yes (policy schema 4, path schema 2) | Installs the full hold policy once on upgrade and keeps hold-open elements out of the policy fingerprint. |
+| Upgrade-safe hold policy | ❌ No | ✅ Yes (policy schema 4, path schema 3) | Installs the full hold policy once on upgrade and keeps hold-open elements out of the policy fingerprint. |
 | Proxy-only local PassWall jump support | ❌ No | ✅ Yes | Proof and verdict checks accept proxy-only local PassWall jumps. |
-| LuCI control, config schema, defaults, and translations | ❌ No | ✅ Yes (en/fa/ja/ru/zh-cn) | Enables and documents the direct-hold option in the Proxy Guard overview. |
+| LuCI control, config schema, defaults, and translations | ❌ No | ✅ Yes (en/fa/ja/ru/zh-cn) | Enables and documents the direct-hold and foreign-hold options in the Proxy Guard overview. |
 | LF-normalized IPK text payloads | ❌ No (uses checkout line endings) | ✅ Yes | Prevents CRLF line endings from breaking `fw4` on OpenWrt. |
 | Local build helper (`tools/build_local.py`) | ❌ No | ✅ Yes | Builds an IPK from the precompiled translation catalogs. |
-| Added hold, scope, and watcher tests | ❌ No (upstream suite only) | ✅ Yes | Covers bounded hold, direct hold, split preservation, and watcher ownership. |
+| Added hold, scope, and watcher tests | ❌ No (upstream suite only) | ✅ Yes | Covers bounded hold, direct/foreign hold, split preservation, and watcher ownership. |
 
 ## 1. Bounded recovery hold
 
@@ -83,6 +84,45 @@ PassWall hold without turning the guard into an open firewall.
   policy is considered ready.
 - Worker: publishes `direct_hold` to the fast watcher through the fast config
   and clears the new runtime files during reset/cleanup.
+
+## 2a. Foreign-only outage hold (optional)
+
+In PassWall global (proxy-all) mode, PassWall's verified split classifies
+nearly every destination as proxied, so `passwall_direct_hold` alone keeps
+the hold effectively block-all. That remains the default.
+
+New opt-in option: `proxy_guard.main.passwall_foreign_hold` (default `0` / off).
+When enabled, while the fast watcher has leased `direct_hold_ifaces` during an
+outage hold, the private `proxy_guard_path` policy also accepts:
+
+- destinations in `@domestic4` / `@domestic6` from PassWall's installed
+  `chnroute` / `chnroute6` files (PassWall2 rules directory preferred, with
+  PassWall fallback); and
+- the existing verified direct split destinations.
+
+The domestic rules require the active `@direct_hold_ifaces` lease in
+`gate4/6` and `hold_gate4/6`, so they have no effect when the guard is healthy,
+when the option is off, or after the 6-second lease expires. Other forwarded
+TCP/UDP traffic stays dropped; ICMP, external DNS and local proxy ports keep
+their existing rules.
+
+Implementation:
+
+- `core.lua`, `config-schema.lua`, default UCI files and LuCI `overview.js`
+  add `passwall_foreign_hold` (plus en/zh-cn/ja/ru/fa translations).
+- `passwall-path.lua` declares `domestic4/6` interval sets with auto-merge,
+  adds the `domestic_hold` accept rules, validates/deduplicates file lines
+  through `core.cidr` (capped at 65536 per family), and loads them with the
+  install transaction rather than the size-limited persistent fw4 include.
+- `worker.lua` publishes `passwall_foreign_hold` and arms `direct_hold` when
+  either hold option is enabled with a verified PassWall path; enables the
+  loader only for `passwall_foreign_hold`; and bumps the path policy schema
+  to `3` so existing installs rebuild the private path layout.
+- `passwall-proof.uc` validates the new sets and rule counts; path
+  reconciliation preserves the domestic sets and rejects name conflicts.
+- `passwall_direct_hold` remains observation-only in the policy stamp;
+  toggling `passwall_foreign_hold` changes the stamp so the path ranges are
+  loaded or cleared.
 
 ## 3. Preserve the verified split during a PassWall stop/restart
 
@@ -143,9 +183,19 @@ Verified on the router on 2026-12-16:
 | Recovery | PassWall back with 4 xray processes; Guard `healthy`; final direct 404 and proxied 200 |
 | Router config after test | `enabled=1`, `mode=guard`, `passwall_direct_hold=1` |
 
+Verified for the foreign-only hold change on 2026-12-16 (isolated source copy on
+the router; live router configuration unchanged):
+
+| Check | Result |
+|---|---|
+| Unit suites on router | all passing: core 241, fast-config, proof 49, hold 15, verdict 48, PassWall2 verdict 53, REDIRECT 17, runtime profile 15, lock 9, fast-state 398, reconcile 83, inventory 30, rule-wait 26, runtime-binding 12 |
+| Real chnroute files on router | IPv4 4314/4314 lines (67,173 bytes) and IPv6 2132/2132 lines (37,337 bytes) accepted; `domestic()` output 111,134 bytes in 0.075 s |
+| Full domestic set transaction | `nft -c -f` passed; isolated unhooked temporary table `pg_fh_validation` applied the 111,342-byte script and was deleted cleanly |
+| Live router | no Guard or PassWall configuration change, no service restart, no routes or hooks altered |
+
 ## 6. Operational notes and limits
 
-- Direct hold is opt-in and stays off by default.
+- Direct hold is opt-in and stays off by default; foreign-only holds are also opt-in and keep the existing block-all behavior when off.
 - Bounded hold is opt-in and stays off by default.
 - If PassWall's configuration or Proxy Guard's scope changes while PassWall is
   unavailable, the split is flushed to fail closed; the preserved path is only

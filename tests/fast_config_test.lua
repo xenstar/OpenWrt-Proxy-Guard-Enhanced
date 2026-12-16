@@ -75,6 +75,23 @@ direct.passwall_path='dual'
 publish(direct,{config_stamp='fast-config-test'})
 assert(captured and captured.fast_config.passwall_direct_hold==true and captured.fast_config.direct_hold==true,
     'configured direct-only outage hold reaches the fast watcher with the PassWall path')
+local foreign=core.config({enabled='1',mode='guard',passwall_watch='1',passwall_foreign_hold='1'})
+foreign.passwall_path='dual'
+captured=nil
+publish(foreign,{config_stamp='fast-config-test'})
+assert(captured and captured.fast_config.passwall_foreign_hold==true and captured.fast_config.direct_hold==true,
+    'foreign-only hold publishes the domestic policy and arms the shared held-interface lease')
+local foreign_off=core.config({enabled='1',mode='guard',passwall_watch='1',passwall_foreign_hold='0'})
+foreign_off.passwall_path='dual'
+assert(worker.policy_stamp(foreign,{})~=worker.policy_stamp(foreign_off,{}),
+    'enabling the foreign list rebuilds the path policy so its ranges are loaded')
+local foreign_no_path=core.config({enabled='1',mode='guard',passwall_watch='1',passwall_foreign_hold='1'})
+assert(worker.policy_stamp(foreign,{})~=worker.policy_stamp(foreign_no_path,{}),
+    'a foreign hold without a verified path differs from an installed path policy')
+captured=nil
+publish(foreign_no_path,{config_stamp='fast-config-test'})
+assert(captured and captured.fast_config.direct_hold==false,
+    'foreign-only hold never offers a bypass without a verified PassWall path')
 local direct_off=core.config({enabled='1',mode='guard',passwall_watch='1',passwall_direct_hold='0'})
 local direct_on=core.config({enabled='1',mode='guard',passwall_watch='1',passwall_direct_hold='1'})
 direct_off.passwall_path='dual';direct_on.passwall_path='dual'

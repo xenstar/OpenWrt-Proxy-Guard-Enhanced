@@ -124,13 +124,14 @@ export function fixed_scope(rows, read_set) {
     let hook=chain.forward, hold=chain.direct_hold;
     if (!hook || hook.hook!='forward' || hook.type!='filter' || hook.prio!=-9 ||
         hook.policy!='accept' || !chain.gate4 || !chain.gate6 ||
-        !length(rules.forward) || length(rules.gate4)!=4 || length(rules.gate6)!=4)
+        !length(rules.forward) || length(rules.gate4)!=5 || length(rules.gate6)!=5)
         die('incomplete private forwarding scope');
     if (!hold || hold.hook!='prerouting' || hold.type!='filter' || hold.prio!=-160 ||
         hold.policy!='accept' || !chain.hold_gate4 || !chain.hold_gate6 ||
         !chain.hold4 || !chain.hold6 || length(rules.hold_gate4)!=1 ||
-        length(rules.hold_gate6)!=1 || length(rules.hold4)!=3 || length(rules.hold6)!=3 ||
-        !length(rules.direct_hold) || !declared.direct_hold_ifaces)
+        length(rules.hold_gate6)!=1 || length(rules.hold4)!=4 || length(rules.hold6)!=4 ||
+        !length(rules.direct_hold) || !declared.direct_hold_ifaces ||
+        !declared.domestic4 || !declared.domestic6)
         die('incomplete private direct-hold scope');
     for (let name in ['sources4','sources6','local4','local6']) {
         if (!declared[name]) die('missing private address scope');

@@ -215,6 +215,7 @@ function M.config(raw)
         client_auto_ports = raw.client_auto_ports == '1' or raw.client_auto_ports == true,
         passwall_watch = raw.passwall_watch == '1' or raw.passwall_watch == true,
         passwall_direct_hold = raw.passwall_direct_hold == '1' or raw.passwall_direct_hold == true,
+        passwall_foreign_hold = raw.passwall_foreign_hold == '1' or raw.passwall_foreign_hold == true,
         passwall_log_watch = raw.passwall_log_watch == '1' or raw.passwall_log_watch == true,
         passwall_log_interval = number(raw.passwall_log_interval,1,1,10,'运行日志检查间隔'),
         boot_guard = raw.boot_guard == '1' or raw.boot_guard == true,
@@ -250,7 +251,7 @@ function M.config(raw)
     assert(({auto=true,passwall=true,passwall2=true,openclash=true,nikki=true,homeproxy=true})[c.proxy_client],'代理客户端类型无效')
     assert(raw.client_auto_ports==nil or raw.client_auto_ports=='0' or raw.client_auto_ports=='1' or type(raw.client_auto_ports)=='boolean','客户端端口开关无效')
     assert(c.passwall_trigger=='any' or c.passwall_trigger=='all','快速保护触发条件无效')
-    for _,key in ipairs({'passwall_watch','passwall_direct_hold','passwall_log_watch','boot_guard','fast_wait_enabled','fast_stable_enabled'}) do
+    for _,key in ipairs({'passwall_watch','passwall_direct_hold','passwall_foreign_hold','passwall_log_watch','boot_guard','fast_wait_enabled','fast_stable_enabled'}) do
         assert(raw[key]==nil or raw[key]=='0' or raw[key]=='1' or type(raw[key])=='boolean','快速保护开关无效')
     end
     for _,key in ipairs({'self_heal','resource_monitor','udp_check','exit_check','ipv6_protect'}) do

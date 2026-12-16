@@ -63,6 +63,9 @@ check(not core.config().passwall_watch,'upgrades do not silently enable PassWall
 check(not core.config().passwall_direct_hold,'direct-only outage hold is opt-in')
 check(core.config({passwall_direct_hold='1'}).passwall_direct_hold,'explicit direct-only outage hold is accepted')
 check(invalid({passwall_direct_hold='yes;id'}),'reject malformed direct-hold switch')
+check(not core.config().passwall_foreign_hold,'foreign-only outage hold is opt-in')
+check(core.config({passwall_foreign_hold='1'}).passwall_foreign_hold,'explicit foreign-only outage hold is accepted')
+check(invalid({passwall_foreign_hold='yes;id'}),'reject malformed foreign-hold switch')
 check(not core.config().passwall_log_watch,'upgrades do not silently enable log monitoring')
 check(core.config().passwall_log_interval==1,'default log interval is one second')
 check(core.config({passwall_log_interval='10'}).passwall_log_interval==10,'custom bounded log interval')
@@ -298,6 +301,41 @@ check(core.schedule(utc_weekly,monday).active and not core.schedule(utc_weekly,m
 local native=require 'proxy-guard.passwall-path'
 check(native.mode({tcp_proxy_way='tproxy',use_nft='1',ipv6_tproxy='1'})=='dual','stock nft TPROXY covers both enabled families')
 check(native.mode({tcp_proxy_way='tproxy',use_nft='1'})=='ipv4','stock ipv4 policy does not claim ipv6')
+local domestic4=native.domestic_values('1.1.8.0/24\r\n# comment\n1.1.8.0/24\n223.5.5.5\nbad;rule\n',4)
+check(#domestic4==2 and domestic4[1]=='1.1.8.0/24' and domestic4[2]=='223.5.5.5','domestic IPv4 parser validates, trims and deduplicates chnroute lines')
+local domestic6=native.domestic_values('2400:3200::/32\n2001:db8::/129\nfe80::1\n',6)
+check(#domestic6==2 and domestic6[1]=='2400:3200::/32' and domestic6[2]=='fe80::1','domestic IPv6 parser keeps valid ranges and rejects invalid prefixes')
+local scoped=native.scope({passwall_path='dual',interfaces={'br-lan'},sources4={'192.0.2.0/24'},sources6={},local4={},local6={}},
+    {['br-lan']={kind=1,index=1}},true)
+check(scoped:find('add set inet proxy_guard_path domestic4 { type ipv4_addr; flags interval; auto-merge; }',1,true) and
+    scoped:find('add set inet proxy_guard_path domestic6 { type ipv6_addr; flags interval; auto-merge; }',1,true),
+    'private path creates both domestic hold sets')
+check(scoped:find('iifname @direct_hold_ifaces ip daddr @domestic4 counter accept comment "proxy-guard:domestic_hold"',1,true) and
+    scoped:find('ip6 daddr @domestic6 counter accept comment "proxy-guard:domestic_hold"',1,true),
+    'gate and prerouting hold accept domestic destinations during an armed hold')
+local saved_fs=package.loaded['nixio.fs']
+local fake_files={
+    ['/usr/share/passwall/rules/chnroute']='1.1.8.0/24\n223.5.5.5\n',
+    ['/usr/share/passwall/rules/chnroute6']='2400:3200::/32\n'
+}
+package.loaded['nixio.fs']={readfile=function(path) return fake_files[path] end}
+local off_domestic=native.domestic({passwall_path='dual',passwall_foreign_hold=false})
+check(off_domestic:find('flush set inet proxy_guard_path domestic4',1,true) and
+    not off_domestic:find('add element',1,true),'foreign hold keeps both domestic sets empty until opted in')
+local on_domestic=native.domestic({passwall_path='dual',passwall_foreign_hold=true})
+check(on_domestic:find('add element inet proxy_guard_path domestic4 { 1.1.8.0/24, 223.5.5.5 }',1,true) and
+    on_domestic:find('add element inet proxy_guard_path domestic6 { 2400:3200::/32 }',1,true),
+    'foreign hold loads validated domestic IPv4 and IPv6 ranges into the private path sets')
+fake_files['/usr/share/passwall2/rules/chnroute']='8.8.8.0/24\n'
+fake_files['/usr/share/passwall2/rules/chnroute6']=nil
+local pw2_domestic=native.domestic({passwall_path='pw2-dual',passwall_foreign_hold=true})
+check(not pw2_domestic:find('1.1.8.0/24',1,true) and
+    pw2_domestic:find('add element inet proxy_guard_path domestic4 { 8.8.8.0/24 }',1,true) and
+    pw2_domestic:find('add element inet proxy_guard_path domestic6 { 2400:3200::/32 }',1,true),
+    'PassWall2 prefers its own chnroute directory and falls back when a file is absent')
+package.loaded['nixio.fs']=saved_fs
+check(native.domestic({passwall_path=false,passwall_foreign_hold=true})=='',
+    'domestic range loading never runs without a verified PassWall path')
 check(native.mode({tcp_proxy_way='tproxy',use_nft='0'})==nil,'legacy iptables keeps existing behavior')
 check(native.mode({tcp_proxy_way='tproxy'})==nil,'a missing backend option defaults to iptables')
 -- Stock PassWall 25.12.19-r1 on the isolated REDIRECT switch used all three options.

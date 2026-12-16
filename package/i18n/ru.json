@@ -905,5 +905,7 @@
   "Wednesday": "Среда",
   "Weekly (choose days)": "Еженедельно (выбор дней)",
   "Weekly schedules require between one and seven days": "Еженедельные расписания требуют от одного до семи дней.",
-  "Worker HTTPS address": "HTTPS-адрес Worker"
+  "Worker HTTPS address": "HTTPS-адрес Worker",
+  "Block only foreign IPs during outage holds": "Во время удержания при сбое блокировать только зарубежные IP",
+  "For PassWall and PassWall2 only. During an outage hold, allow PassWall's verified direct destinations plus Chinese IPv4/IPv6 ranges from the installed chnroute and chnroute6 files. All other forwarded TCP/UDP traffic stays blocked; ICMP, external DNS and local proxy ports remain blocked. This keeps direct domestic connections reachable in global proxy mode. Requires the chnroute files, disabled flow offloading and a supported nftables PassWall path.": "Только для PassWall и PassWall2. Во время удержания при сбое разрешайте проверенные PassWall прямые назначения, а также диапазоны IPv4/IPv6 Китая из установленных файлов chnroute и chnroute6. Весь остальной перенаправляемый трафик TCP/UDP остаётся заблокированным; ICMP, внешний DNS и локальные порты прокси также блокируются. Это сохраняет доступность прямых внутренних подключений в глобальном режиме прокси. Требуются файлы chnroute, отключённый flow offloading и поддерживаемый режим пересылки PassWall через nftables."
 }

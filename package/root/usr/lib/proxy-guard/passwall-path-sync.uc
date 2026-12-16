@@ -216,7 +216,7 @@ try {
     }
     if (sprintf('%J',actual)!=sprintf('%J',reference.shape)) repair_needed();
 
-    for (let row in own.nftables) if (row.set && index(['sources4','sources6','local4','local6','direct_hold_ifaces'],row.set.name)<0)
+    for (let row in own.nftables) if (row.set && index(['sources4','sources6','local4','local6','direct_hold_ifaces','domestic4','domestic6'],row.set.name)<0)
         push(cmds,{delete:{set:{family:'inet',table,name:row.set.name}}});
     let watched={},readsets={};
     for (let name, info in plan.sets) readsets[info.original]=true;
@@ -237,7 +237,7 @@ try {
         if (s.flags) set.flags=s.flags;
         if (s['auto-merge']) set['auto-merge']=true;
         // Source set identifiers live in a different nft table.
-        if (index(['sources4','sources6','local4','local6','direct_hold_ifaces'],name)>=0) die('set name conflict');
+        if (index(['sources4','sources6','local4','local6','direct_hold_ifaces','domestic4','domestic6'],name)>=0) die('set name conflict');
         let values=elements(s,clock(true)[0]-now+1,info.grants);
         if (length(values)) set.elem=values;
         push(cmds,{add:{set}});
