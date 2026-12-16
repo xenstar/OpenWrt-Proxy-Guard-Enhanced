@@ -2,7 +2,7 @@
 
 <div align="center">
 
-<img src="docs/assets/banner.png" alt="OpenWrt 代理防护增强版 横幅" width="100%" />
+<img src="docs/assets/banner-zh-CN.png" alt="OpenWrt 代理防护增强版 横幅" width="100%" />
 
 <h1 align="center">OpenWrt 代理防护增强版</h1>
 

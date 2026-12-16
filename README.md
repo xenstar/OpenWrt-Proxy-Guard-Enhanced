@@ -2,7 +2,7 @@
 
 <div align="center">
 
-<img src="docs/assets/banner.png" alt="OpenWrt Proxy Guard Enhanced banner" width="100%" />
+<img src="docs/assets/banner-en.png" alt="OpenWrt Proxy Guard Enhanced banner" width="100%" />
 
 <h1 align="center">OpenWrt Proxy Guard Enhanced</h1>
 
