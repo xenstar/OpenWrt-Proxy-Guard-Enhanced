@@ -2,13 +2,13 @@
 
 <div align="center">
 
-<img src="docs/assets/banner.svg" alt="OpenWrt Proxy Guard Enhanced 横幅" width="100%" />
+<img src="docs/assets/banner.svg" alt="OpenWrt 代理防护增强版 横幅" width="100%" />
 
-<h1 align="center">OpenWrt Proxy Guard Enhanced</h1>
+<h1 align="center">OpenWrt 代理防护增强版</h1>
 
 适用于 OpenWrt 和 iStoreOS 的 LuCI 代理断网保护开关（kill switch），支持限时保持、断网期间仅放行直连流量，以及在 PassWall 下安全保留已验证的分流规则。
 
-<sub><a href="README.md">English</a> · <strong>简体中文</strong> · <a href="README.fa.md">فارسی</a> · <a href="README.ru.md">Русский</a></sub>
+<h2 align="center">🌐 <a href="README.md">English</a> · <strong>简体中文</strong> · <a href="README.fa.md">فارسی</a> · <a href="README.ru.md">Русский</a></h2>
 
 [![][release-shield]][release-link]
 [![][download-shield]][release-link]
@@ -27,7 +27,7 @@
 #### 目录
 
 - [🎯 它解决的问题](#problem)
-- [💡 为什么选择 OpenWrt Proxy Guard Enhanced？](#why)
+- [💡 为什么选择 OpenWrt 代理防护增强版？](#why)
 - [🧩 功能差异](#features)
 - [🚀 快速开始](#quick-start)
 - [🧪 路由器实测](#verified)
@@ -48,7 +48,7 @@
 - 恢复流程如果一直无法完成，受保护设备可能会被无限期阻断。
 - 为了维护或切换节点而停止 PassWall 时，远程桌面或 SSH 等直连连接也会被阻断，即使这些目标根本不需要经过代理。
 
-OpenWrt Proxy Guard Enhanced 针对这些情况新增了限时保持和租约式仅直连通道。代理流量和未分类流量仍会被阻断，修改配置仍会进入故障关闭（fail-closed）状态，而且两项保持选项默认均关闭。
+OpenWrt 代理防护增强版 针对这些情况新增了限时保持和租约式仅直连通道。代理流量和未分类流量仍会被阻断，修改配置仍会进入故障关闭（fail-closed）状态，而且两项保持选项默认均关闭。
 
 <div align="right">
 
@@ -58,7 +58,7 @@ OpenWrt Proxy Guard Enhanced 针对这些情况新增了限时保持和租约式
 
 <a name="why"></a>
 
-## 💡 为什么选择 OpenWrt Proxy Guard Enhanced？
+## 💡 为什么选择 OpenWrt 代理防护增强版？
 
 - **🛡️ 在 PassWall 断网期间保持直连会话：** 可选的 `passwall_direct_hold` 会为受保护的 LAN 接口续租，并仅放行上一次已验证分流中标记为直连的目标。
 - **⏱️ 限制保护机制的最长阻断时间：** 可选的 `fast_hold_enabled` 和 `fast_hold_seconds` 会在达到配置上限时释放流量（相当于打开安全阀），直到新的代理探测通过。
@@ -77,9 +77,9 @@ OpenWrt Proxy Guard Enhanced 针对这些情况新增了限时保持和租约式
 
 ## 🧩 功能差异
 
-下表中的每项功能都仅存在于 OpenWrt Proxy Guard Enhanced 中，原版 Proxy Guard 1.0.2 不包含其中任何一项。
+下表中的每项功能都仅存在于 OpenWrt 代理防护增强版 中，原版 Proxy Guard 1.0.2 不包含其中任何一项。
 
-| 功能 | 原版 Proxy Guard 1.0.2 | OpenWrt Proxy Guard Enhanced | 作用 |
+| 功能 | 原版 Proxy Guard 1.0.2 | OpenWrt 代理防护增强版 | 作用 |
 |---|---|---|---|
 | 限时恢复保持（`fast_hold_enabled`） | ❌ 不支持 | ✅ 支持 | 限制代理故障时受保护设备被阻断的最长时间。达到上限后会放行流量，直到新的探测成功。 |
 | 可配置的保持上限（`fast_hold_seconds`） | ❌ 不支持 | ✅ 支持（默认 300 秒，范围 10-86400 秒） | 设置限时恢复保持使用的最长持续时间。 |
@@ -198,7 +198,7 @@ python tools/build_local.py
 ## 🤝 致谢
 
 - **[beezcheyenna](https://github.com/beezcheyenna)**: 原版 [Proxy Guard](https://github.com/beezcheyenna/Proxy-Guard) 的作者，也是其故障关闭保护模型的设计者。
-- **[xenstar](https://github.com/xenstar)**: OpenWrt Proxy Guard Enhanced 的维护者。
+- **[xenstar](https://github.com/xenstar)**: OpenWrt 代理防护增强版 的维护者。
 
 <div align="right">
 

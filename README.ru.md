@@ -4,11 +4,11 @@
 
 <img src="docs/assets/banner.svg" alt="Баннер OpenWrt Proxy Guard Enhanced" width="100%" />
 
-<h1 align="center">OpenWrt Proxy Guard Enhanced</h1>
+<h1 align="center">Расширенная версия OpenWrt Proxy Guard</h1>
 
 Прокси-предохранитель (kill switch) для LuCI в OpenWrt и iStoreOS: ограниченные по времени удержания, аварийный маршрут только для прямых подключений и сохранение проверенного разделения трафика с учётом PassWall.
 
-<sub><a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.fa.md">فارسی</a> · <strong>Русский</strong></sub>
+<h2 align="center">🌐 <a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.fa.md">فارسی</a> · <strong>Русский</strong></h2>
 
 [![][release-shield]][release-link]
 [![][download-shield]][release-link]

@@ -4,11 +4,11 @@
 
 <img src="docs/assets/banner.svg" alt="بنر OpenWrt Proxy Guard Enhanced" width="100%" />
 
-<h1 align="center">OpenWrt Proxy Guard Enhanced</h1>
+<h1 align="center">نسخه تقویت‌شده OpenWrt Proxy Guard</h1>
 
 یک کلید قطع ایمن پراکسی (kill switch) برای LuCI در OpenWrt و iStoreOS، همراه با نگهداشت‌های محدود، مسیر اضطراری فقط-مستقیم در زمان اختلال، و حفظ تفکیک ترافیک تأییدشده به‌صورت سازگار با PassWall.
 
-<sub dir="ltr"><a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <strong>فارسی</strong> · <a href="README.ru.md">Русский</a></sub>
+<h2 align="center" dir="ltr">🌐 <a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <strong>فارسی</strong> · <a href="README.ru.md">Русский</a></h2>
 
 [![][release-shield]][release-link]
 [![][download-shield]][release-link]
