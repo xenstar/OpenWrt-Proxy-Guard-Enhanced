@@ -334,6 +334,7 @@ local function table_state(stamp,include_global)
     if rc~=0 then
         return {exists=main,alive={},error=main and '无法读取防火墙规则' or nil,global=global}
     end
+    local hold_open={}
     local alive,service_alive,heartbeat_alive,api_blocked,objects={},{},{},{},{sets={},chains={},rules={}}
     local remaining,service_remaining,heartbeat_remaining,api_remaining,counters={},{},{},{},{}
     local time_alive,slot,instance=true,nil,nil
@@ -370,6 +371,12 @@ local function table_state(stamp,include_global)
                     alive[element.val]=true
                     remaining[element.val]=element.expires
                 end
+            end
+        end
+        if s and s.name=='hold_open_ifaces' then
+            for _,item in ipairs(s.elem or {}) do
+                local e=type(item)=='table' and (item.elem or item) or {val=item}
+                if e.val then hold_open[e.val]=true end
             end
         end
         if s and s.name=='service_ifaces' then
@@ -445,7 +452,7 @@ local function table_state(stamp,include_global)
             complete=complete and global and global.passwall_path and expected.path_instance==(global.path_instance or false)
         end
     end
-    return {exists=true,complete=not not complete,path_tracked=path_tracked,alive=alive,service_alive=service_alive,
+    return {exists=true,complete=not not complete,path_tracked=path_tracked,alive=alive,hold_open=hold_open,service_alive=service_alive,
         heartbeat_alive=heartbeat_alive,api_blocked=api_blocked,time_alive=time_alive,time_slot=slot,
         sampled_uptime=sampled_uptime,remaining=remaining,service_remaining=service_remaining,heartbeat_remaining=heartbeat_remaining,api_remaining=api_remaining,
         counters=counters,instance=instance,epoch=expected and expected.epoch,signature=signature,global=global}
@@ -555,6 +562,16 @@ local function compatibility(detailed,fw)
         cursor:foreach('firewall','defaults',function(s)
             if enabled[s.flow_offloading] or enabled[s.flow_offloading_hw] then offload=true end
         end)
+    end
+    -- Turbo ACC writes these flags after Guard starts at boot. Check the
+    -- saved settings before arming, even while fw4 still reports both off.
+    local have_fs,fs=pcall(require,'nixio.fs')
+    local starts=have_fs and fs.glob and fs.glob('/etc/rc.d/S*turboacc')
+    if starts and starts() then
+        local turbo=settings.cursor('turboacc')
+        local conflict=turbo and (enabled[turbo:get('turboacc','config','hw_flow')] or
+            enabled[turbo:get('turboacc','config','sw_flow')])
+        add('turboacc_offload',turbo~=nil and not conflict,'请在 Turbo ACC 和防火墙中关闭软件与硬件流量卸载后再启用保护')
     end
     add('configured_offload',cursor~=nil and not offload,not cursor and '无法读取已提交的防火墙配置' or
         '当前启用了流量卸载，无法保证阻断已有连接；插件不会擅自修改系统设置')
@@ -1472,9 +1489,11 @@ end
 local function status_gates(c,fw)
     local gates={}
     for _,iface in ipairs(c.interfaces) do
-        if not fw.alive[iface] then gates.health=true end
-        if c.passwall_watch and not (fw.service_alive or {})[iface] then gates.services=true end
-        if c.heartbeat_enabled and not (fw.heartbeat_alive or {})[iface] then gates.heartbeat=true end
+        if not (c.passwall_watch and (fw.hold_open or {})[iface]) then
+            if not fw.alive[iface] then gates.health=true end
+            if c.passwall_watch and not (fw.service_alive or {})[iface] then gates.services=true end
+            if c.heartbeat_enabled and not (fw.heartbeat_alive or {})[iface] then gates.heartbeat=true end
+        end
         if c.api_enabled and (fw.api_blocked or {})[iface] then gates.api=true end
     end
     gates.schedule=c.schedule_enabled and fw.time_alive==false or nil
@@ -1550,6 +1569,11 @@ function M.status(with_apply_match,raw,overview)
             end
         end
     end
+    if fw.complete and applied and config_ok and c.passwall_watch and fw.hold_open then
+        for _,iface in ipairs(c.interfaces) do
+            if fw.hold_open[iface] then s.hold_open=true end
+        end
+    end
     s.firewall_present=fw.exists
     local permit_write=decoded(health_result)
     s.permit={verified=not fw.error and fw.complete==true and applied==true,
@@ -1606,6 +1630,13 @@ function M.status(with_apply_match,raw,overview)
                     stable_elapsed=elapsed,stable_required=fast.stable_required,
                     holding=fast.holding,stale=fast.stale,gate_ok=fast.gate_ok,gate_busy=fast.gate_busy,
                     gate_pending=fast.gate_pending,lease_write=fast.lease_write,episode=fast.episode}
+                if c.mode=='guard' and c.fast_hold_enabled and not fast.stale and applied then
+                    s.fast_watch.hold_limit=c.fast_hold_seconds
+                    if fast.holding and type(fast.hold_since)=='number' and fast.hold_since<=up then
+                        s.fast_watch.hold_remaining=math.max(0,c.fast_hold_seconds-math.floor(up-fast.hold_since))
+                    end
+                    s.fast_watch.hold_suspended=fast.hold_suspended==true
+                end
                 if s.failure_progress and (fast.phase=='sensitive' or fast.phase=='ramp') and
                     (not c.heartbeat_enabled or not s.heartbeat.inconclusive) then
                     s.failure_progress.threshold=1

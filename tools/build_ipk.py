@@ -13,7 +13,7 @@ MAKE_VALUES={'PKG_VERSION':PACKAGE_VERSION,'PKG_RELEASE':PACKAGE_RELEASE}
 EPOCH=1792108800
 BASE_DEPENDS='luci-base, lua, libuci-lua, luci-lib-jsonc, luci-lib-nixio, rpcd-mod-file, firewall4, curl, ca-bundle, ucode, ucode-mod-fs, ucode-mod-uci'
 SPECS=[
- ('luci-app-proxy-guard',VERSION,'package/root',BASE_DEPENDS,['/etc/config/proxy_guard'],'Local proxy fault protection'),
+ ('luci-app-proxy-guard',VERSION,'package/root',BASE_DEPENDS,['/etc/config/proxy_guard'],'Proxy Guard Enhanced - local proxy fault protection'),
 ]
 BINARY_SUFFIXES={'.lmo','.png','.jpg','.jpeg','.gif','.ico','.gz','.tgz','.zip','.woff','.woff2','.ttf','.otf','.so','.bin'}
 def normalize_payload(key,content):
@@ -49,7 +49,7 @@ def main():
     parser.add_argument("--only",choices=("standard",),help=argparse.SUPPRESS)
     args=parser.parse_args()
     core=(ROOT/'package/root/usr/lib/proxy-guard/core.lua').read_text()
-    assert re.search(r"M\.VERSION\s*=\s*['\"]([^'\"]+)['\"]",core).group(1)==PACKAGE_VERSION
+    assert re.search(r"M\.VERSION\s*=\s*['\"]([^'\"]+)['\"]",core).group(1)==VERSION
     dest=args.output or ROOT/'dist';dest.mkdir(parents=True,exist_ok=True)
     sums=[];manifest={}
     verify_translations()
@@ -62,10 +62,10 @@ def main():
             mode=0o755 if key.startswith(('etc/init.d/','etc/hotplug.d/','usr/libexec/','www/cgi-bin/')) else 0o644
             if key in ('etc/config/proxy_guard_access','etc/config/proxy_guard'):mode=0o600
             content=normalize_payload(key,path.read_bytes())
-            if key=='www/luci-static/resources/view/proxy-guard/overview.js':
-                content=content.replace(b'@PROXY_GUARD_VERSION@',PACKAGE_VERSION.encode('ascii'))
+            if key in ('www/luci-static/resources/view/proxy-guard/overview.js','www/luci-static/resources/view/proxy-guard/raw.js'):
+                content=content.replace(b'@PROXY_GUARD_VERSION@',VERSION.encode('ascii'))
             files.append(('./'+key,content,mode))
-        control=(f'Package: {name}\nVersion: {version}\nArchitecture: all\nMaintainer: Proxy Guard contributors\n'
+        control=(f'Package: {name}\nVersion: {version}\nArchitecture: all\nMaintainer: Proxy Guard Enhanced contributors\n'
                  f'Section: luci\nPriority: optional\nLicense: MIT\nDepends: {dependencies}\n'
                  f'Installed-Size: {sum(len(x[1]) for x in files)}\nDescription: {description}\n').encode()
         controls=[('./control',control,0o644),('./conffiles',('\n'.join(conffiles)+'\n' if conffiles else '').encode(),0o644)]

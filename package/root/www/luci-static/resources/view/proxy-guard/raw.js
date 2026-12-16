@@ -7,6 +7,7 @@
 'require proxy_guard_setup as pgSetup';
 const name='proxy_guard';
 const object='proxy_guard';
+const PROJECT_URL='https://github.com/xenstar/OpenWrt-Proxy-Guard-Enhanced';
 const infoCall=rpc.declare({object,method:'raw_info',expect:{'':{}},reject:true,nobatch:true});
 const parseCall=rpc.declare({object,method:'raw_parse',params:['text','token'],expect:{'':{}},reject:true,nobatch:true});
 const applyCall=rpc.declare({object,method:'apply',params:['confirm_flow','raw_token'],expect:{'':{}},reject:true,nobatch:true});
@@ -23,7 +24,7 @@ function diagnostic(error){
 return view.extend({
  load:function(){return infoCall().then(result).catch(e=>({error:diagnostic(e)}));},
  render:function(info){
-  if(info.error){this.handleSave=null;this.handleSaveApply=null;this.handleReset=null;return pgI18n.decorate(E('div',{},[E('h2',{},[_('Raw UCI configuration')]),E('p',{class:'alert-message warning'},[info.error])]));}
+  if(info.error){this.handleSave=null;this.handleSaveApply=null;this.handleReset=null;return pgI18n.decorate(E('div',{},[E('h2',{},[_('Proxy Guard Enhanced')+' · '+_('Raw UCI configuration')]),E('p',{class:'alert-message warning'},[info.error])]));}
   this.info=info;this.savedText=info.text;
   this.editor=E('textarea',{id:'pg-raw-editor','aria-label':_('Raw UCI configuration'),class:'cbi-input-textarea',rows:28,spellcheck:'false',autocomplete:'off',autocapitalize:'off',wrap:'off',dir:'ltr',style:'box-sizing:border-box;width:100%;min-height:28em;resize:vertical;direction:ltr;text-align:left;unicode-bidi:plaintext;font-family:monospace;',input:()=>{if(this.feedback)this.feedback.textContent='';if(this.validationFeedback)this.validationFeedback.replaceChildren();this.updateDraftIndicator();}},[info.text]);
   this.feedback=E('p',{role:'status','aria-live':'polite'},[]);
@@ -33,9 +34,10 @@ return view.extend({
    E('div',{class:'right'},[E('button',{type:'button',class:'cbi-button',click:ui.hideModal},[_('Cancel')]),' ',E('button',{type:'button',class:'cbi-button cbi-button-action',click:()=>{this.editor.value=this.info.template;this.feedback.textContent='';this.validationFeedback.replaceChildren();this.updateDraftIndicator();ui.hideModal();}},[_('Use template')])])]);
   const download=()=>{const url=URL.createObjectURL(new Blob([this.editor.value],{type:'text/plain;charset=utf-8'}));const link=E('a',{href:url,download:name+'.uci'});document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);};
   const root=E('div',{class:'pg-guard'},[
-   E('h2',{},[_('Proxy Guard')+' · '+_('Raw UCI configuration')]),
+   E('h2',{},[_('Proxy Guard Enhanced')+' · '+_('Raw UCI configuration')]),
    E('p',{},[_('Edit the complete UCI configuration for this plugin. Save stages changes; Save & Apply validates and activates them. Existing secret values are preserved by placeholders.')]),
-   E('p',{},[E('a',{href:'proxy-guard'},[_('Proxy Guard')])]),
+   E('p',{},[E('a',{href:'proxy-guard'},[_('Proxy Guard Enhanced')])]),
+   E('p',{id:'pg-about'},[_('Version'),' ',E('code',{dir:'ltr'},['@PROXY_GUARD_VERSION@']),' · ',E('a',{href:PROJECT_URL,target:'_blank',rel:'noopener noreferrer'},[_('Source code and documentation')])]),
    info.template_loaded?E('p',{class:'alert-message warning'},[_('This configuration could not be read. A default template is shown for review.')]):'',
    this.editor,this.feedback,this.validationFeedback,E('div',{class:'cbi-page-actions'},[
     E('button',{type:'button',class:'cbi-button',click:()=>this.runAction(()=>this.validate())},[_('Validate configuration')]),' ',

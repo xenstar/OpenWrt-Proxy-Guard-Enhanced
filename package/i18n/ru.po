@@ -740,6 +740,9 @@ msgstr "Один установленный клиент определяетс�
 msgid "Diagnostic freshness limit (seconds)"
 msgstr "Срок актуальности диагностики (секунды)"
 
+msgid "Disable software and hardware flow offloading in Turbo ACC and Firewall before enabling protection."
+msgstr "Отключите программное и аппаратное ускорение потоков в Turbo ACC и межсетевом экране."
+
 msgid "Disabled"
 msgstr "Отключено"
 
@@ -772,6 +775,9 @@ msgstr "Заголовок проверки подлинности ответа 
 
 msgid "Edit the complete UCI configuration for this plugin. Save stages changes; Save & Apply validates and activates them. Existing secret values are preserved by placeholders."
 msgstr "Редактируйте полную конфигурацию UCI этого плагина. «Сохранить» сохраняет черновик; «Сохранить и применить» проверяет и активирует изменения. Существующие секреты сохраняются с помощью заполнителей."
+
+msgid "Emergency unlock"
+msgstr "Экстренная разблокировка"
 
 msgid "Enable after Save & Apply"
 msgstr "Включить после сохранения и применения"
@@ -1259,6 +1265,9 @@ msgstr "Последняя проверка подключения"
 msgid "Leave blank to use /f on the public heartbeat origin. Full responses use a fresh per-request nonce. Optional diagnostic fields do not decide protection."
 msgstr "Оставьте пустым для /f на том же узле публичного heartbeat. Для каждого полного ответа используется новый nonce. Необязательные диагностические поля не влияют на защиту."
 
+msgid "Limit outage blocking time"
+msgstr "Ограничить время блокировки при сбое"
+
 msgid "Link-local, multicast and the router's own management addresses remain accessible."
 msgstr "Адреса link-local, многоадресной рассылки и управления самим маршрутизатором остаются доступны."
 
@@ -1318,6 +1327,9 @@ msgstr "Выполняется один дополнительный запро�
 
 msgid "Maximum API block duration (seconds)"
 msgstr "Максимальное время блокировки API (секунды)"
+
+msgid "Maximum blocking duration (seconds)"
+msgstr "Максимальное время блокировки (секунды)"
 
 msgid "Maximum restarts within the window"
 msgstr "Максимум перезапусков за период"
@@ -1499,6 +1511,9 @@ msgstr "При загрузке или первом включении защи�
 msgid "On proxy failure, block Internet traffic in both directions for selected devices where traffic actually passes through this router or proxy. LAN access remains available. Return traffic bypassing this device cannot be blocked. Disabled on first install; start with monitoring, then test one device."
 msgstr "При сбое прокси Proxy Guard блокирует в обоих направлениях интернет-трафик выбранных устройств, проходящий через этот маршрутизатор или прокси. Локальная сеть остаётся доступной. Защита охватывает обратный трафик, который проходит через это устройство. При первой установке защита выключена. Начните с режима наблюдения и проверьте подключение с одного устройства."
 
+msgid "On proxy failure, block traffic in both directions for selected devices where traffic actually passes through this router or proxy. LAN access remains available. Return traffic bypassing this device cannot be blocked. Optional domestic traffic during outage holds and the maximum blocking duration are configured in Failure protection and recovery. Disabled on first install; start with monitoring, then test one device."
+msgstr "При сбое прокси блокируйте интернет-трафик в обоих направлениях для выбранных устройств, трафик которых действительно проходит через этот роутер или прокси. Доступ к локальной сети остаётся доступным. Обратный трафик в обход этого устройства заблокировать нельзя. Дополнительный доступ к внутренним ресурсам во время удержания и максимальная длительность блокировки настраиваются в разделе «Защита от сбоев и восстановление». По умолчанию отключено при первой установке; начните с мониторинга, затем проверьте одно устройство."
+
 msgid "Only IPv6 was returned"
 msgstr "Получен только адрес IPv6"
 
@@ -1516,6 +1531,9 @@ msgstr "Факультативная проверка: отправка запр
 
 msgid "Optional. When off, connectivity checks continue without requiring or comparing an expected exit address."
 msgstr "Необязательно. При отключении проверка связи продолжается без ввода и сравнения ожидаемого адреса выхода."
+
+msgid "Outage hold remaining"
+msgstr "До снятия блокировки"
 
 msgid "Packet capture failed"
 msgstr "Захват пакетов провалился"
@@ -1726,6 +1744,9 @@ msgstr "Состояние защиты требует проверки. Пос�
 
 msgid "Proxy Guard"
 msgstr "Proxy Guard"
+
+msgid "Proxy Guard Enhanced"
+msgstr "Proxy Guard Enhanced"
 
 msgid "Proxy Guard Radar"
 msgstr "Proxy Guard Radar"
@@ -2198,6 +2219,9 @@ msgstr "Некоторые поврежденные записи журнала 
 msgid "Some plugin logs could not be written or cleared."
 msgstr "Не удалось записать или очистить часть журналов плагина."
 
+msgid "Source code and documentation"
+msgstr "Исходный код и документация"
+
 msgid "Specify IPv6 addresses or prefixes"
 msgstr "Указать адреса или префиксы IPv6"
 
@@ -2384,11 +2408,17 @@ msgstr "Эта операция с настройками завершилась
 msgid "This sing-box version has a confirmed TUN IPv6 UDP fault; use a verified forwarding mode or a fixed core"
 msgstr "В этой версии sing-box подтверждён сбой TUN IPv6 UDP; используйте проверенный режим перенаправления или исправленное ядро"
 
+msgid "This turns off Proxy Guard until you enable it again. Traffic may go direct. Other saved settings are preserved."
+msgstr "Защита отключится до ручного включения. Возможен прямой доступ. Остальные настройки сохранятся."
+
 msgid "Thursday"
 msgstr "четверг"
 
 msgid "Time and weekdays use the selected fixed UTC offset. Router time zone is unchanged; daylight saving time is not automatic. The default is UTC+00:00."
 msgstr "Время и дни недели рассчитываются с выбранным фиксированным смещением UTC. Часовой пояс маршрутизатора не меняется; переход на летнее время не выполняется автоматически. По умолчанию используется UTC+00:00."
+
+msgid "Time limit reached. Traffic may go direct until the proxy passes verification."
+msgstr "Срок истёк. До проверки прокси возможен прямой доступ."
 
 msgid "Time zone"
 msgstr "Часовой пояс"
@@ -2408,8 +2438,14 @@ msgstr "Слишком много локальных прокси-портов"
 msgid "Traffic bypassing this router cannot be protected; validate the actual topology"
 msgstr "Трафик в обход этого маршрутизатора не может быть защищен; проверить фактическую топологию"
 
+msgid "Traffic may go direct after expiry until the proxy passes verification. Schedule and API blocks still apply."
+msgstr "После истечения срока возможен прямой доступ до проверки прокси. Расписание и блокировки API сохраняются."
+
 msgid "Tuesday"
 msgstr "вторник"
+
+msgid "Turn off protection and unlock"
+msgstr "Отключить защиту и разблокировать"
 
 msgid "UCI syntax checked. Activation parameters have not been verified."
 msgstr "Синтаксис UCI проверен. Параметры включения ещё не проверены."
@@ -2581,6 +2617,9 @@ msgstr "Проверка с помощью Cloudflare после запуска 
 
 msgid "Verifying proxy services and reachability after a log gap"
 msgstr "Проверка служб прокси и доступности после пропуска в журнале"
+
+msgid "Version"
+msgstr "Версия"
 
 msgid "View sanitized diagnostic report"
 msgstr "Показать диагностический отчёт без конфиденциальных данных"

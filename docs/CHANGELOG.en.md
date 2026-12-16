@@ -6,6 +6,21 @@
 
 ## 1.0.2
 
+### r6
+
+- Renames the plugin to **Proxy Guard Enhanced** in the LuCI menu, overview, raw configuration page, and package metadata.
+- Shows the full release-qualified version (`1.0.2-6`) in status, the overview, raw configuration, and diagnostics, and adds a visible repository link to the overview and raw configuration pages.
+- Refreshes cached LuCI JavaScript after package install so upgraded browsers load the updated overview and translations.
+- Clarifies the overview description to point to **Failure protection and recovery** for opt-in domestic traffic during outage holds and the maximum hold duration.
+
+### r5
+
+- Restores the outage-hold controls to the overview settings form, including bounded recovery hold, maximum blocking duration, remaining hold time, foreign-only outage hold, and emergency unlock.
+- Emergency unlock disables protection from committed configuration without saving unrelated draft edits.
+- Reports PassWall hold-open state as allowing when the hold is active, and provides the fast hold limit and remaining time to the overview.
+- Detects saved Turbo ACC software or hardware flow offloading before arming protection.
+- Adds translations for the restored controls and messages.
+
 ### r4
 
 - Adds opt-in `passwall_foreign_hold` for PassWall and PassWall2 outage holds so only foreign IPs are blocked while verified direct destinations and Chinese `chnroute` and `chnroute6` ranges remain reachable.

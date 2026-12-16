@@ -740,6 +740,9 @@ msgstr "یک کلاینت نصب‌شده خودکار شناسایی می‌ش�
 msgid "Diagnostic freshness limit (seconds)"
 msgstr "مدت اعتبار نتیجهٔ عیب‌یابی (ثانیه)"
 
+msgid "Disable software and hardware flow offloading in Turbo ACC and Firewall before enabling protection."
+msgstr "قبل از فعال‌سازی محافظ شتاب نرم‌افزاری و سخت‌افزاری جریان را در Turbo ACC و دیوار آتش خاموش کنید."
+
 msgid "Disabled"
 msgstr "غیرفعال"
 
@@ -772,6 +775,9 @@ msgstr "سرآیند اعتبارسنجی پاسخ تکراری است"
 
 msgid "Edit the complete UCI configuration for this plugin. Save stages changes; Save & Apply validates and activates them. Existing secret values are preserved by placeholders."
 msgstr "پیکربندی کامل UCI این افزونه را ویرایش کنید. «ذخیره» فقط تغییرات را موقتاً ثبت می‌کند؛ «ذخیره و اعمال» آن‌ها را اعتبارسنجی و فعال می‌کند. مقادیر محرمانهٔ موجود با جای‌نگهدار حفظ می‌شوند."
+
+msgid "Emergency unlock"
+msgstr "رفع مسدودی اضطراری"
 
 msgid "Enable after Save & Apply"
 msgstr "فعال‌سازی پس از ذخیره و اعمال"
@@ -1259,6 +1265,9 @@ msgstr "آخرین بررسی اتصال"
 msgid "Leave blank to use /f on the public heartbeat origin. Full responses use a fresh per-request nonce. Optional diagnostic fields do not decide protection."
 msgstr "برای استفاده از /f در همان مبدأ ضربان عمومی، خالی بگذارید. پاسخ کامل از nonce تازه برای هر درخواست استفاده می‌کند. فیلدهای اختیاری عیب‌یابی در تصمیم حفاظت نقشی ندارند."
 
+msgid "Limit outage blocking time"
+msgstr "محدودیت زمان مسدودسازی هنگام قطعی"
+
 msgid "Link-local, multicast and the router's own management addresses remain accessible."
 msgstr "نشانی‌های link-local، چندپخشی و نشانی‌های مدیریت خود روتر همچنان در دسترس‌اند."
 
@@ -1318,6 +1327,9 @@ msgstr "یک درخواست اضافی پس از نخستین آماده‌شد�
 
 msgid "Maximum API block duration (seconds)"
 msgstr "بیشینه مدت قطع از طریق API (ثانیه)"
+
+msgid "Maximum blocking duration (seconds)"
+msgstr "حداکثر زمان مسدودسازی (ثانیه)"
 
 msgid "Maximum restarts within the window"
 msgstr "سقف دفعات راه‌اندازی مجدد در بازه"
@@ -1499,6 +1511,9 @@ msgstr "هنگام بوت یا نخستین فعال‌سازی، کلاینت�
 msgid "On proxy failure, block Internet traffic in both directions for selected devices where traffic actually passes through this router or proxy. LAN access remains available. Return traffic bypassing this device cannot be blocked. Disabled on first install; start with monitoring, then test one device."
 msgstr "هنگام خرابی پراکسی، ترافیک اینترنتِ دستگاه‌های انتخاب‌شده را فقط در مسیرهایی که واقعاً از این روتر یا پراکسی آن عبور می‌کنند، در هر دو جهت مسدود می‌کند. دسترسی به شبکهٔ محلی حفظ می‌شود. ترافیک برگشتی که از این دستگاه عبور نمی‌کند قابل مسدودسازی نیست. در نصب اولیه غیرفعال است؛ ابتدا حالت نظارت را انتخاب کنید و سپس با یک دستگاه آزمایش کنید."
 
+msgid "On proxy failure, block traffic in both directions for selected devices where traffic actually passes through this router or proxy. LAN access remains available. Return traffic bypassing this device cannot be blocked. Optional domestic traffic during outage holds and the maximum blocking duration are configured in Failure protection and recovery. Disabled on first install; start with monitoring, then test one device."
+msgstr "هنگام خرابی پراکسی، ترافیک اینترنت را برای دستگاه‌های انتخاب‌شده که ترافیکشان واقعاً از این روتر یا پراکسی عبور می‌کند در هر دو جهت مسدود کنید. دسترسی به شبکه محلی حفظ می‌شود. ترافیک برگشتی که از این دستگاه دور می‌زند قابل مسدودسازی نیست. اجازهٔ اختیاری ترافیک داخلی در زمان نگهداری قطعی و حداکثر زمان مسدودسازی در بخش «محافظت در برابر اختلال و بازیابی» تنظیم می‌شوند. در نصب اولیه غیرفعال است؛ با پایش شروع کنید و سپس یک دستگاه را آزمایش کنید."
+
 msgid "Only IPv6 was returned"
 msgstr "فقط نشانی IPv6 برگردانده شد"
 
@@ -1516,6 +1531,9 @@ msgstr "بررسی اختیاری: یک درخواست UDP با قالب DNS ا�
 
 msgid "Optional. When off, connectivity checks continue without requiring or comparing an expected exit address."
 msgstr "اختیاری است. در حالت غیرفعال، بررسی اتصال بدون نیاز به واردکردن یا مقایسهٔ نشانی خروجی مورد انتظار ادامه می‌یابد."
+
+msgid "Outage hold remaining"
+msgstr "زمان باقی‌مانده مسدودسازی"
 
 msgid "Packet capture failed"
 msgstr "ضبط بسته ناموفق بود"
@@ -1726,6 +1744,9 @@ msgstr "وضعیت حفاظت باید بررسی شود. پس از تأیید �
 
 msgid "Proxy Guard"
 msgstr "Proxy Guard"
+
+msgid "Proxy Guard Enhanced"
+msgstr "Proxy Guard Enhanced"
 
 msgid "Proxy Guard Radar"
 msgstr "Proxy Guard Radar"
@@ -2198,6 +2219,9 @@ msgstr "برخی رکوردهای خراب گزارش نادیده گرفته ش
 msgid "Some plugin logs could not be written or cleared."
 msgstr "نوشتن یا پاک کردن بخشی از گزارش‌های افزونه ممکن نبود."
 
+msgid "Source code and documentation"
+msgstr "کد منبع و مستندات"
+
 msgid "Specify IPv6 addresses or prefixes"
 msgstr "تعیین نشانی‌ها یا پیشوندهای IPv6"
 
@@ -2384,11 +2408,17 @@ msgstr "این عملیات تنظیمات پایان یافته است."
 msgid "This sing-box version has a confirmed TUN IPv6 UDP fault; use a verified forwarding mode or a fixed core"
 msgstr "این نسخهٔ sing-box خطای تأییدشدهٔ TUN IPv6 UDP دارد؛ از حالت هدایت تأییدشده یا هستهٔ اصلاح‌شده استفاده کنید"
 
+msgid "This turns off Proxy Guard until you enable it again. Traffic may go direct. Other saved settings are preserved."
+msgstr "محافظ تا فعال‌سازی دوباره خاموش خواهد شد. اتصال مستقیم ممکن است. سایر تنظیمات ذخیره شده حفظ می‌شوند."
+
 msgid "Thursday"
 msgstr "پنجشنبه"
 
 msgid "Time and weekdays use the selected fixed UTC offset. Router time zone is unchanged; daylight saving time is not automatic. The default is UTC+00:00."
 msgstr "زمان و روزهای هفته بر اساس اختلاف ثابت UTC انتخاب‌شده محاسبه می‌شوند. منطقهٔ زمانی روتر تغییر نمی‌کند و ساعت تابستانی خودکار اعمال نمی‌شود. مقدار پیش‌فرض UTC+00:00 است."
+
+msgid "Time limit reached. Traffic may go direct until the proxy passes verification."
+msgstr "مهلت تمام شد. تا تأیید پراکسی ترافیک ممکن است مستقیم عبور کند."
 
 msgid "Time zone"
 msgstr "منطقه زمانی"
@@ -2408,8 +2438,14 @@ msgstr "تعداد درگاه‌های پراکسی محلی بیش از حد م
 msgid "Traffic bypassing this router cannot be protected; validate the actual topology"
 msgstr "ترافیکی که از این روتر عبور نمی‌کند قابل حفاظت نیست؛ توپولوژی واقعی را بررسی کنید"
 
+msgid "Traffic may go direct after expiry until the proxy passes verification. Schedule and API blocks still apply."
+msgstr "پس از پایان مهلت تا تأیید پراکسی اتصال مستقیم ممکن است. محدودیت زمان‌بندی و API پابرجاست."
+
 msgid "Tuesday"
 msgstr "سه‌شنبه"
+
+msgid "Turn off protection and unlock"
+msgstr "خاموش کردن محافظ و رفع مسدودی"
 
 msgid "UCI syntax checked. Activation parameters have not been verified."
 msgstr "نحو UCI بررسی شد. پارامترهای فعال‌سازی هنوز بررسی نشده‌اند."
@@ -2581,6 +2617,9 @@ msgstr "اعتبارسنجی با Cloudflare پس از راه‌اندازی ی�
 
 msgid "Verifying proxy services and reachability after a log gap"
 msgstr "در حال بررسی سرویس‌های پراکسی و اتصال پس از وقفه در گزارش"
+
+msgid "Version"
+msgstr "نسخه"
 
 msgid "View sanitized diagnostic report"
 msgstr "مشاهدهٔ گزارش تشخیصی بدون اطلاعات حساس"

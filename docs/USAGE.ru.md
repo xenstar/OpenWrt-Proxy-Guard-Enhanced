@@ -12,11 +12,11 @@
 
 Укажите имя скачанного файла. Первая строка выбирает IPK. Для APK используйте имя из комментария в следующей строке.
 
-В примерах указаны версии 1.0.2-4 (IPK) и 1.0.2-r4 (APK). Если вы скачали другой выпуск, используйте имена файлов и открытый ключ из этого выпуска.
+В примерах указаны версии 1.0.2-6 (IPK) и 1.0.2-r6 (APK). Если вы скачали другой выпуск, используйте имена файлов и открытый ключ из этого выпуска.
 
 ```sh
-PG_PACKAGE=luci-app-proxy-guard_1.0.2-4_all.ipk
-# PG_PACKAGE=luci-app-proxy-guard-1.0.2-r4.apk
+PG_PACKAGE=luci-app-proxy-guard_1.0.2-6_all.ipk
+# PG_PACKAGE=luci-app-proxy-guard-1.0.2-r6.apk
 awk -v f="$PG_PACKAGE" '$2 == f { print; n++ } END { if (n != 1) exit 1 }' SHA256SUMS > SHA256SUMS.selected &&
 sha256sum -c SHA256SUMS.selected
 ```
@@ -39,14 +39,14 @@ sha256sum -c SHA256SUMS.key
 Выберите команду для пакетного менеджера прошивки. Для APK скопируйте проверенный открытый ключ и пакет в `/tmp`. Сначала установите ключ, затем пакет. Для установки без сети при наличии зависимостей используйте `apk --no-network add`. Перед проверкой защиты предусмотрите отдельный способ управления роутером.
 
 ```sh
-opkg install /tmp/luci-app-proxy-guard_1.0.2-4_all.ipk
+opkg install /tmp/luci-app-proxy-guard_1.0.2-6_all.ipk
 ```
 
 ```sh
 mkdir -p /etc/apk/keys &&
 cp /tmp/proxy-guard-local.pem /etc/apk/keys/proxy-guard-local.pem &&
 chmod 0644 /etc/apk/keys/proxy-guard-local.pem &&
-apk add /tmp/luci-app-proxy-guard-1.0.2-r4.apk
+apk add /tmp/luci-app-proxy-guard-1.0.2-r6.apk
 ```
 
 ```sh

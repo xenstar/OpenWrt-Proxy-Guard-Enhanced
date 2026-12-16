@@ -911,7 +911,20 @@ const messages = {
     "中断保持期间允许直连流量": "Allow direct traffic during outage holds",
     "仅适用于 PassWall 和 PassWall2。当防护在客户端中断或重载期间阻断时，经校验的 PassWall 分流判定为直连的目标仍可访问；代理、未分类目标、ICMP、外部 DNS 和本地代理端口保持阻断。需要开启服务监视并禁用流量卸载。": "For PassWall and PassWall2 only. While the guard blocks during a client outage or reload, destinations that the verified PassWall split classifies as direct stay reachable. Proxied and unclassified destinations, ICMP, external DNS and local proxy ports stay blocked. Requires service monitoring and disabled flow offloading.",
     "故障保持期间仅阻断境外 IP": "Block only foreign IPs during outage holds",
-    "仅适用于 PassWall 和 PassWall2。故障保持期间，允许 PassWall 已验证的直连目标，以及已安装的 chnroute 和 chnroute6 文件中的中国 IPv4/IPv6 地址段；其余转发的 TCP/UDP 流量继续阻断，ICMP、外部 DNS 和本地代理端口保持阻断。这样可在全局代理模式下保留国内直连。需要存在 chnroute 文件、关闭流量卸载，并使用受支持的 nftables PassWall 转发方式。": "For PassWall and PassWall2 only. During an outage hold, allow PassWall's verified direct destinations plus Chinese IPv4/IPv6 ranges from the installed chnroute and chnroute6 files. All other forwarded TCP/UDP traffic stays blocked; ICMP, external DNS and local proxy ports remain blocked. This keeps direct domestic connections reachable in global proxy mode. Requires the chnroute files, disabled flow offloading and a supported nftables PassWall path."
+    "仅适用于 PassWall 和 PassWall2。故障保持期间，允许 PassWall 已验证的直连目标，以及已安装的 chnroute 和 chnroute6 文件中的中国 IPv4/IPv6 地址段；其余转发的 TCP/UDP 流量继续阻断，ICMP、外部 DNS 和本地代理端口保持阻断。这样可在全局代理模式下保留国内直连。需要存在 chnroute 文件、关闭流量卸载，并使用受支持的 nftables PassWall 转发方式。": "For PassWall and PassWall2 only. During an outage hold, allow PassWall's verified direct destinations plus Chinese IPv4/IPv6 ranges from the installed chnroute and chnroute6 files. All other forwarded TCP/UDP traffic stays blocked; ICMP, external DNS and local proxy ports remain blocked. This keeps direct domestic connections reachable in global proxy mode. Requires the chnroute files, disabled flow offloading and a supported nftables PassWall path.",
+    "限制故障阻断时长": "Limit outage blocking time",
+    "到时可能直连，代理验证通过后重新保护。定时和 API 阻断继续生效。": "Traffic may go direct after expiry until the proxy passes verification. Schedule and API blocks still apply.",
+    "最长阻断时间（秒）": "Maximum blocking duration (seconds)",
+    "故障阻断剩余时间": "Outage hold remaining",
+    "已达到时限，流量可能直连。等待代理验证。": "Time limit reached. Traffic may go direct until the proxy passes verification.",
+    "紧急解除阻断": "Emergency unlock",
+    "将关闭代理保护，已保存的其他设置保留。流量可能直连，需手动重新启用保护。": "This turns off Proxy Guard until you enable it again. Traffic may go direct. Other saved settings are preserved.",
+    "关闭保护并解除阻断": "Turn off protection and unlock",
+    "请在 Turbo ACC 和防火墙中关闭软件与硬件流量卸载后再启用保护": "Disable software and hardware flow offloading in Turbo ACC and Firewall before enabling protection.",
+    "Proxy Guard Enhanced": "Proxy Guard Enhanced",
+    "版本": "Version",
+    "源代码与文档": "Source code and documentation",
+    "代理故障时，对流量实际经过本路由器或代理的所选设备双向阻断互联网流量。局域网访问保持可用。绕过本设备的回程流量无法阻断。故障保持期间的可选国内流量放行和最长阻断时长在“故障保护与恢复”中配置。首次安装默认关闭；请先启用仅监测，然后测试一台设备。": "On proxy failure, block traffic in both directions for selected devices where traffic actually passes through this router or proxy. LAN access remains available. Return traffic bypassing this device cannot be blocked. Optional domestic traffic during outage holds and the maximum blocking duration are configured in Failure protection and recovery. Disabled on first install; start with monitoring, then test one device."
 };
 const pattern = new RegExp(Object.keys(messages).sort((a, b) => b.length - a.length).map(value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
 

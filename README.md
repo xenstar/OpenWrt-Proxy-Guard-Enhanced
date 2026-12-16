@@ -101,6 +101,8 @@ See [docs/OUR_CHANGES.md](docs/OUR_CHANGES.md) for the complete test list and ro
 ## 🚀 Quick Start
 
 1. Download the latest IPK from [GitHub Releases][release-link] or follow the [installation guide](docs/USAGE.en.md).
+
+Package revisions: IPK (`1.0.2-6`) and APK (`1.0.2-r6`).
 2. Open **Services > Proxy Guard** in LuCI and finish the wizard.
 3. Enable the features you need:
    - `fast_hold_enabled` and `fast_hold_seconds` to cap a long hold.
@@ -114,7 +116,7 @@ Build the IPK from this repository:
 python tools/build_local.py
 ```
 
-The package is written to `dist/luci-app-proxy-guard_1.0.2-4_all.ipk`.
+The package is written to `dist/luci-app-proxy-guard_1.0.2-6_all.ipk`.
 
 <div align="right">
 
@@ -201,7 +203,7 @@ The package is written to `dist/luci-app-proxy-guard_1.0.2-4_all.ipk`.
 [back-to-top]: https://img.shields.io/badge/-BACK_TO_TOP-black?style=flat-square
 [release-shield]: https://img.shields.io/github/v/release/xenstar/OpenWrt-Proxy-Guard-Enhanced?label=release&labelColor=black&logo=github&color=369eff&style=flat-square
 [release-link]: https://github.com/xenstar/OpenWrt-Proxy-Guard-Enhanced/releases
-[download-shield]: https://img.shields.io/badge/IPK-1.0.2--4-22c55e?labelColor=black&logo=openwrt&logoColor=white&style=flat-square
+[download-shield]: https://img.shields.io/badge/IPK-1.0.2--6-22c55e?labelColor=black&logo=openwrt&logoColor=white&style=flat-square
 [stars-shield]: https://img.shields.io/github/stars/xenstar/OpenWrt-Proxy-Guard-Enhanced?color=ffcb47&labelColor=black&style=flat-square
 [stars-link]: https://github.com/xenstar/OpenWrt-Proxy-Guard-Enhanced/stargazers
 [forks-shield]: https://img.shields.io/github/forks/xenstar/OpenWrt-Proxy-Guard-Enhanced?color=8ae8ff&labelColor=black&style=flat-square

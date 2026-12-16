@@ -1,6 +1,6 @@
 {
   "admin/services/proxy-guard": {
-    "title": "Proxy Guard",
+    "title": "Proxy Guard Enhanced",
     "order": 96,
     "action": {
       "type": "view",

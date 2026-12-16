@@ -1,6 +1,6 @@
 -- Pure configuration, state and firewall policy; no network or filesystem effects.
 local M = {}
-M.VERSION = '1.0.2'
+M.VERSION = '1.0.2-6'
 M.FAST_LEASE_SECONDS = 6
 local official_host = 'hb.pghb.app'
 local official_url = 'https://' .. official_host .. '/'
@@ -251,7 +251,7 @@ function M.config(raw)
     assert(({auto=true,passwall=true,passwall2=true,openclash=true,nikki=true,homeproxy=true})[c.proxy_client],'代理客户端类型无效')
     assert(raw.client_auto_ports==nil or raw.client_auto_ports=='0' or raw.client_auto_ports=='1' or type(raw.client_auto_ports)=='boolean','客户端端口开关无效')
     assert(c.passwall_trigger=='any' or c.passwall_trigger=='all','快速保护触发条件无效')
-    for _,key in ipairs({'passwall_watch','passwall_direct_hold','passwall_foreign_hold','passwall_log_watch','boot_guard','fast_wait_enabled','fast_stable_enabled'}) do
+    for _,key in ipairs({'passwall_watch','passwall_direct_hold','passwall_foreign_hold','passwall_log_watch','boot_guard','fast_wait_enabled','fast_stable_enabled','fast_hold_enabled'}) do
         assert(raw[key]==nil or raw[key]=='0' or raw[key]=='1' or type(raw[key])=='boolean','快速保护开关无效')
     end
     for _,key in ipairs({'self_heal','resource_monitor','udp_check','exit_check','ipv6_protect'}) do

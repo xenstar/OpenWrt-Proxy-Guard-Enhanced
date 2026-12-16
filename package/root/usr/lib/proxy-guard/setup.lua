@@ -197,6 +197,23 @@ function M.apply(request)
  if request.raw_token and request.raw_token~='' then require('proxy-guard.raw').check('proxy_guard',request.raw_token,request.ubus_rpc_session) end
  local sid=request.ubus_rpc_session
  assert(sid==nil or type(sid)=='string' and #sid==32 and sid:match('^%x+$') and sid~=string.rep('0',32),'setup_session_invalid')
+ -- Emergency off uses only the committed configuration. Never commit the
+ -- session's unrelated drafts or run form validation on unsaved edits.
+ if request.emergency_off==true then
+  assert(not request.raw_token or request.raw_token=='','setup_request_invalid')
+  local before=assert(read(config_path),'setup_configuration_unreadable')
+  local isolated=uci.cursor('/etc/config','/var/run/proxy-guard')
+  assert(isolated:load('proxy_guard') and isolated:get('proxy_guard','main')=='proxy_guard','setup_configuration_unreadable')
+  assert(isolated:set('proxy_guard','main','enabled','0'),'setup_commit_failed')
+  assert(read(config_path)==before and isolated:commit('proxy_guard'),'setup_commit_failed')
+  local candidate=assert(read(config_path),'setup_configuration_unreadable')
+  assert(cursor_raw().enabled=='0','setup_commit_failed')
+  api_auth.sync(false)
+  write(dir..'/previous',before);write(dir..'/confirmed',candidate)
+  complete({id=uuid()},'confirmed','explicit_off')
+  request_apply(current_generation())
+  return {ok=true,queued=true,active_enabled=false}
+ end
  local raw
  if sid then
   local query=json.stringify({ubus_rpc_session=sid,config='proxy_guard',section='main'})

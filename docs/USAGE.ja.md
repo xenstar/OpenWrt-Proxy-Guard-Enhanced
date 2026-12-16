@@ -12,11 +12,11 @@ GitHub リリースで対象のバージョンを選び、同じリリースか�
 
 ダウンロードしたファイル名を指定します。最初の行は IPK 用です。APK の場合は次のコメント行にあるファイル名を使います。
 
-以下は 1.0.2-4（IPK）と 1.0.2-r4（APK）の例です。別のリリースを使う場合は、そのリリースに記載されたファイル名と付属の公開鍵を使用してください。
+以下は 1.0.2-6（IPK）と 1.0.2-r6（APK）の例です。別のリリースを使う場合は、そのリリースに記載されたファイル名と付属の公開鍵を使用してください。
 
 ```sh
-PG_PACKAGE=luci-app-proxy-guard_1.0.2-4_all.ipk
-# PG_PACKAGE=luci-app-proxy-guard-1.0.2-r4.apk
+PG_PACKAGE=luci-app-proxy-guard_1.0.2-6_all.ipk
+# PG_PACKAGE=luci-app-proxy-guard-1.0.2-r6.apk
 awk -v f="$PG_PACKAGE" '$2 == f { print; n++ } END { if (n != 1) exit 1 }' SHA256SUMS > SHA256SUMS.selected &&
 sha256sum -c SHA256SUMS.selected
 ```
@@ -39,14 +39,14 @@ sha256sum -c SHA256SUMS.key
 パッケージマネージャーに合わせてコマンドを選びます。APK の場合は照合済みの公開鍵とパッケージを `/tmp` に転送し、公開鍵を登録してからインストールします。依存パッケージがローカルでそろっていれば、`apk --no-network add` でオフラインインストールできます。保護を試す前に、ルーターを操作できる別の手段を確保してください。
 
 ```sh
-opkg install /tmp/luci-app-proxy-guard_1.0.2-4_all.ipk
+opkg install /tmp/luci-app-proxy-guard_1.0.2-6_all.ipk
 ```
 
 ```sh
 mkdir -p /etc/apk/keys &&
 cp /tmp/proxy-guard-local.pem /etc/apk/keys/proxy-guard-local.pem &&
 chmod 0644 /etc/apk/keys/proxy-guard-local.pem &&
-apk add /tmp/luci-app-proxy-guard-1.0.2-r4.apk
+apk add /tmp/luci-app-proxy-guard-1.0.2-r6.apk
 ```
 
 ```sh

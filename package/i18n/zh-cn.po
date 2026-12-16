@@ -740,6 +740,9 @@ msgstr "仅安装一个客户端时自动识别；安装多个时须指定监视
 msgid "Diagnostic freshness limit (seconds)"
 msgstr "诊断结果有效时长（秒）"
 
+msgid "Disable software and hardware flow offloading in Turbo ACC and Firewall before enabling protection."
+msgstr "请在 Turbo ACC 和防火墙中关闭软件与硬件流量卸载后再启用保护"
+
 msgid "Disabled"
 msgstr "已关闭"
 
@@ -772,6 +775,9 @@ msgstr "心跳校验标头重复"
 
 msgid "Edit the complete UCI configuration for this plugin. Save stages changes; Save & Apply validates and activates them. Existing secret values are preserved by placeholders."
 msgstr "可编辑本插件的完整 UCI 配置。保存仅暂存更改；保存并应用会校验并启用。已有敏感值以占位符保留。"
+
+msgid "Emergency unlock"
+msgstr "紧急解除阻断"
 
 msgid "Enable after Save & Apply"
 msgstr "保存并应用后启用"
@@ -1259,6 +1265,9 @@ msgstr "最近一次连通性检测"
 msgid "Leave blank to use /f on the public heartbeat origin. Full responses use a fresh per-request nonce. Optional diagnostic fields do not decide protection."
 msgstr "留空时使用公共心跳同一站点的 /f。完整响应使用每次请求新生成的 nonce，可选诊断字段不参与保护判定。"
 
+msgid "Limit outage blocking time"
+msgstr "限制故障阻断时长"
+
 msgid "Link-local, multicast and the router's own management addresses remain accessible."
 msgstr "链路本地地址、多播和路由器本机管理地址始终保留。"
 
@@ -1318,6 +1327,9 @@ msgstr "开机后代理首次就绪时额外请求一次，每次中断恢复后
 
 msgid "Maximum API block duration (seconds)"
 msgstr "API 最长断网时长（秒）"
+
+msgid "Maximum blocking duration (seconds)"
+msgstr "最长阻断时间（秒）"
 
 msgid "Maximum restarts within the window"
 msgstr "统计窗口内最多重启次数"
@@ -1499,6 +1511,9 @@ msgstr "开机或首次启用时先阻断受保护客户端，等待 TCP、UDP�
 msgid "On proxy failure, block Internet traffic in both directions for selected devices where traffic actually passes through this router or proxy. LAN access remains available. Return traffic bypassing this device cannot be blocked. Disabled on first install; start with monitoring, then test one device."
 msgstr "代理故障时，双向阻断指定设备实际经过本机路由或代理的外网收发，保留局域网访问。绕过本机的回程无法拦截。首次安装默认关闭，建议先仅监测、再单设备验证。"
 
+msgid "On proxy failure, block traffic in both directions for selected devices where traffic actually passes through this router or proxy. LAN access remains available. Return traffic bypassing this device cannot be blocked. Optional domestic traffic during outage holds and the maximum blocking duration are configured in Failure protection and recovery. Disabled on first install; start with monitoring, then test one device."
+msgstr "代理故障时，对流量实际经过本路由器或代理的所选设备双向阻断互联网流量。局域网访问保持可用。绕过本设备的回程流量无法阻断。故障保持期间的可选国内流量放行和最长阻断时长在“故障保护与恢复”中配置。首次安装默认关闭；请先启用仅监测，然后测试一台设备。"
+
 msgid "Only IPv6 was returned"
 msgstr "服务只返回了 IPv6，无法校验出口 IPv4"
 
@@ -1516,6 +1531,9 @@ msgstr "可选检测：通过本机 SOCKS5 UDP ASSOCIATE 发送 DNS 格式的 UD
 
 msgid "Optional. When off, connectivity checks continue without requiring or comparing an expected exit address."
 msgstr "可选。关闭后继续检测连通性，无需填写或比较预期出口地址。"
+
+msgid "Outage hold remaining"
+msgstr "故障阻断剩余时间"
 
 msgid "Packet capture failed"
 msgstr "抓包失败"
@@ -1726,6 +1744,9 @@ msgstr "保护状态待核验。通过核验后可保留设置。"
 
 msgid "Proxy Guard"
 msgstr "代理连接保护"
+
+msgid "Proxy Guard Enhanced"
+msgstr "Proxy Guard Enhanced"
 
 msgid "Proxy Guard Radar"
 msgstr "Proxy Guard Radar"
@@ -2198,6 +2219,9 @@ msgstr "已跳过部分损坏的日志记录："
 msgid "Some plugin logs could not be written or cleared."
 msgstr "部分插件日志无法写入或清空"
 
+msgid "Source code and documentation"
+msgstr "源代码与文档"
+
 msgid "Specify IPv6 addresses or prefixes"
 msgstr "指定 IPv6 地址或前缀"
 
@@ -2384,11 +2408,17 @@ msgstr "这项配置操作已经结束。"
 msgid "This sing-box version has a confirmed TUN IPv6 UDP fault; use a verified forwarding mode or a fixed core"
 msgstr "此 sing-box 版本已复现 TUN IPv6 UDP 故障；请选择已验证的转发模式或修复后的内核"
 
+msgid "This turns off Proxy Guard until you enable it again. Traffic may go direct. Other saved settings are preserved."
+msgstr "将关闭代理保护，已保存的其他设置保留。流量可能直连，需手动重新启用保护。"
+
 msgid "Thursday"
 msgstr "星期四"
 
 msgid "Time and weekdays use the selected fixed UTC offset. Router time zone is unchanged; daylight saving time is not automatic. The default is UTC+00:00."
 msgstr "按所选 UTC 偏移计算时间和星期；不会修改路由器时区，也不自动切换夏令时。默认使用 UTC+00:00。"
+
+msgid "Time limit reached. Traffic may go direct until the proxy passes verification."
+msgstr "已达到时限，流量可能直连。等待代理验证。"
 
 msgid "Time zone"
 msgstr "时区"
@@ -2408,8 +2438,14 @@ msgstr "本机代理端口过多"
 msgid "Traffic bypassing this router cannot be protected; validate the actual topology"
 msgstr "绕过本机的流量无法保护，请核对实际拓扑"
 
+msgid "Traffic may go direct after expiry until the proxy passes verification. Schedule and API blocks still apply."
+msgstr "到时可能直连，代理验证通过后重新保护。定时和 API 阻断继续生效。"
+
 msgid "Tuesday"
 msgstr "星期二"
+
+msgid "Turn off protection and unlock"
+msgstr "关闭保护并解除阻断"
 
 msgid "UCI syntax checked. Activation parameters have not been verified."
 msgstr "UCI 语法已检查，尚未核验启用参数。"
@@ -2581,6 +2617,9 @@ msgstr "启动或中断恢复后使用 Cloudflare 核验"
 
 msgid "Verifying proxy services and reachability after a log gap"
 msgstr "日志存在缺口，正在复核代理服务和连通性"
+
+msgid "Version"
+msgstr "版本"
 
 msgid "View sanitized diagnostic report"
 msgstr "查看脱敏诊断报告"

@@ -740,6 +740,9 @@ msgstr "クライアントが1つの場合は自動検出し、複数ある場�
 msgid "Diagnostic freshness limit (seconds)"
 msgstr "診断結果の有効期間（秒）"
 
+msgid "Disable software and hardware flow offloading in Turbo ACC and Firewall before enabling protection."
+msgstr "保護の前に Turbo ACC とファイアウォールの両方でフローオフロードを無効にしてください。"
+
 msgid "Disabled"
 msgstr "無効"
 
@@ -772,6 +775,9 @@ msgstr "ハートビートの検証ヘッダーが重複しています"
 
 msgid "Edit the complete UCI configuration for this plugin. Save stages changes; Save & Apply validates and activates them. Existing secret values are preserved by placeholders."
 msgstr "このプラグインの UCI 設定全体を編集できます。「保存」は変更の一時保存のみを行い、「保存して適用」は検証後に有効化します。既存の機密値はプレースホルダーで保持されます。"
+
+msgid "Emergency unlock"
+msgstr "緊急解除"
 
 msgid "Enable after Save & Apply"
 msgstr "保存して適用した後に有効化"
@@ -1259,6 +1265,9 @@ msgstr "直近の疎通確認"
 msgid "Leave blank to use /f on the public heartbeat origin. Full responses use a fresh per-request nonce. Optional diagnostic fields do not decide protection."
 msgstr "空欄では公開ハートビートと同じオリジンの /f を使用します。完全応答ではリクエストごとに新しい nonce を使用します。任意の診断項目は保護の判定に影響しません。"
 
+msgid "Limit outage blocking time"
+msgstr "障害時の遮断時間を制限"
+
 msgid "Link-local, multicast and the router's own management addresses remain accessible."
 msgstr "リンクローカル、マルチキャスト、ルーター自身の管理アドレスへのアクセスは維持します。"
 
@@ -1318,6 +1327,9 @@ msgstr "起動後にプロキシが初めて利用可能になった時点と、
 
 msgid "Maximum API block duration (seconds)"
 msgstr "API 遮断の最長時間（秒）"
+
+msgid "Maximum blocking duration (seconds)"
+msgstr "最大遮断時間（秒）"
 
 msgid "Maximum restarts within the window"
 msgstr "期間内の再起動回数の上限"
@@ -1499,6 +1511,9 @@ msgstr "起動時または初回有効化時は保護対象端末を遮断し、
 msgid "On proxy failure, block Internet traffic in both directions for selected devices where traffic actually passes through this router or proxy. LAN access remains available. Return traffic bypassing this device cannot be blocked. Disabled on first install; start with monitoring, then test one device."
 msgstr "プロキシ障害時、指定端末の通信のうち本機のルーティングまたはプロキシを実際に通過するインターネット通信を双方向に遮断します。LAN アクセスは維持します。本機を迂回する戻り通信は遮断できません。初回インストール時は無効です。まず監視のみで確認し、その後 1 台で試験してください。"
 
+msgid "On proxy failure, block traffic in both directions for selected devices where traffic actually passes through this router or proxy. LAN access remains available. Return traffic bypassing this device cannot be blocked. Optional domestic traffic during outage holds and the maximum blocking duration are configured in Failure protection and recovery. Disabled on first install; start with monitoring, then test one device."
+msgstr "プロキシ障害時、通信が実際にこのルーターまたはプロキシを経由する選択デバイスのインターネット通信を両方向で遮断します。LAN アクセスは維持されます。このデバイスを迂回する戻り通信は遮断できません。障害保持中の国内通信の許可と最大遮断時間は「障害時の保護と復旧」で設定できます。初回インストール時は無効です。まず監視モードで開始し、1 台のデバイスでテストしてください。"
+
 msgid "Only IPv6 was returned"
 msgstr "IPv6 アドレスだけが返されました"
 
@@ -1516,6 +1531,9 @@ msgstr "オプションの検証です。ローカルの SOCKS5 UDP ASSOCIATE �
 
 msgid "Optional. When off, connectivity checks continue without requiring or comparing an expected exit address."
 msgstr "任意です。無効時も疎通確認は続けますが、想定出口アドレスの入力や照合は行いません。"
+
+msgid "Outage hold remaining"
+msgstr "遮断残り時間"
 
 msgid "Packet capture failed"
 msgstr "パケットキャプチャに失敗しました"
@@ -1726,6 +1744,9 @@ msgstr "保護状態の確認が必要です。確認でき次第、設定を維
 
 msgid "Proxy Guard"
 msgstr "プロキシ接続保護"
+
+msgid "Proxy Guard Enhanced"
+msgstr "Proxy Guard Enhanced"
 
 msgid "Proxy Guard Radar"
 msgstr "Proxy Guard Radar"
@@ -2198,6 +2219,9 @@ msgstr "破損したログをスキップしました："
 msgid "Some plugin logs could not be written or cleared."
 msgstr "一部のプラグインログの書き込みまたは消去に失敗しました。"
 
+msgid "Source code and documentation"
+msgstr "ソースコードとドキュメント"
+
 msgid "Specify IPv6 addresses or prefixes"
 msgstr "IPv6 アドレスまたはプレフィックスを指定"
 
@@ -2384,11 +2408,17 @@ msgstr "この設定操作はすでに終了しています。"
 msgid "This sing-box version has a confirmed TUN IPv6 UDP fault; use a verified forwarding mode or a fixed core"
 msgstr "この sing-box バージョンでは TUN の IPv6 UDP 障害を確認済みです。検証済みの転送モードまたは修正済みコアを使用してください"
 
+msgid "This turns off Proxy Guard until you enable it again. Traffic may go direct. Other saved settings are preserved."
+msgstr "再度有効にするまで保護を停止します。直接接続の可能性があります。他の設定は保持されます。"
+
 msgid "Thursday"
 msgstr "木曜日"
 
 msgid "Time and weekdays use the selected fixed UTC offset. Router time zone is unchanged; daylight saving time is not automatic. The default is UTC+00:00."
 msgstr "時刻と曜日は選択した固定 UTC オフセットで計算します。ルーターのタイムゾーンは変更せず、夏時間にも自動で切り替えません。初期値は UTC+00:00 です。"
+
+msgid "Time limit reached. Traffic may go direct until the proxy passes verification."
+msgstr "時間切れです。確認まで直接通信が可能です。"
 
 msgid "Time zone"
 msgstr "タイムゾーン"
@@ -2408,8 +2438,14 @@ msgstr "ローカルプロキシポートが多すぎます"
 msgid "Traffic bypassing this router cannot be protected; validate the actual topology"
 msgstr "この機器を経由しない通信は保護できません。実際の構成を確認してください"
 
+msgid "Traffic may go direct after expiry until the proxy passes verification. Schedule and API blocks still apply."
+msgstr "期限後はプロキシ確認まで直接接続できます。予定と API の遮断は継続します。"
+
 msgid "Tuesday"
 msgstr "火曜日"
+
+msgid "Turn off protection and unlock"
+msgstr "保護を停止して解除"
 
 msgid "UCI syntax checked. Activation parameters have not been verified."
 msgstr "UCI 構文を確認しました。有効化パラメーターは未確認です。"
@@ -2581,6 +2617,9 @@ msgstr "起動時と切断からの復旧時に Cloudflare で検証する"
 
 msgid "Verifying proxy services and reachability after a log gap"
 msgstr "ログの欠落後、プロキシサービスと接続を確認しています"
+
+msgid "Version"
+msgstr "バージョン"
 
 msgid "View sanitized diagnostic report"
 msgstr "機密情報を除いた診断レポートを表示"

@@ -122,7 +122,7 @@ OpenWrt Proxy Guard Enhanced добавляет для таких случаев
 python tools/build_local.py
 ```
 
-Пакет будет сохранён в `dist/luci-app-proxy-guard_1.0.2-4_all.ipk`.
+Пакет будет сохранён в `dist/luci-app-proxy-guard_1.0.2-6_all.ipk`.
 
 <div align="right">
 
@@ -220,7 +220,7 @@ python tools/build_local.py
 [back-to-top]: https://img.shields.io/badge/-BACK_TO_TOP-black?style=flat-square
 [release-shield]: https://img.shields.io/github/v/release/xenstar/OpenWrt-Proxy-Guard-Enhanced?label=release&labelColor=black&logo=github&color=369eff&style=flat-square
 [release-link]: https://github.com/xenstar/OpenWrt-Proxy-Guard-Enhanced/releases
-[download-shield]: https://img.shields.io/badge/IPK-1.0.2--4-22c55e?labelColor=black&logo=openwrt&logoColor=white&style=flat-square
+[download-shield]: https://img.shields.io/badge/IPK-1.0.2--6-22c55e?labelColor=black&logo=openwrt&logoColor=white&style=flat-square
 [stars-shield]: https://img.shields.io/github/stars/xenstar/OpenWrt-Proxy-Guard-Enhanced?color=ffcb47&labelColor=black&style=flat-square
 [stars-link]: https://github.com/xenstar/OpenWrt-Proxy-Guard-Enhanced/stargazers
 [forks-shield]: https://img.shields.io/github/forks/xenstar/OpenWrt-Proxy-Guard-Enhanced?color=8ae8ff&labelColor=black&style=flat-square

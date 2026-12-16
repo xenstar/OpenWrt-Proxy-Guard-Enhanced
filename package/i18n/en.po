@@ -740,6 +740,9 @@ msgstr "Detect one installed client automatically. When several are installed, s
 msgid "Diagnostic freshness limit (seconds)"
 msgstr "Diagnostic freshness limit (seconds)"
 
+msgid "Disable software and hardware flow offloading in Turbo ACC and Firewall before enabling protection."
+msgstr "Disable software and hardware flow offloading in Turbo ACC and Firewall before enabling protection."
+
 msgid "Disabled"
 msgstr "Disabled"
 
@@ -772,6 +775,9 @@ msgstr "Duplicate heartbeat validation header"
 
 msgid "Edit the complete UCI configuration for this plugin. Save stages changes; Save & Apply validates and activates them. Existing secret values are preserved by placeholders."
 msgstr "Edit the complete UCI configuration for this plugin. Save stages changes; Save & Apply validates and activates them. Existing secret values are preserved by placeholders."
+
+msgid "Emergency unlock"
+msgstr "Emergency unlock"
 
 msgid "Enable after Save & Apply"
 msgstr "Enable after Save & Apply"
@@ -1259,6 +1265,9 @@ msgstr "Latest connectivity check"
 msgid "Leave blank to use /f on the public heartbeat origin. Full responses use a fresh per-request nonce. Optional diagnostic fields do not decide protection."
 msgstr "Leave blank to use /f on the public heartbeat origin. Full responses use a fresh per-request nonce. Optional diagnostic fields do not decide protection."
 
+msgid "Limit outage blocking time"
+msgstr "Limit outage blocking time"
+
 msgid "Link-local, multicast and the router's own management addresses remain accessible."
 msgstr "Link-local, multicast and the router's own management addresses remain accessible."
 
@@ -1318,6 +1327,9 @@ msgstr "Make one extra request when the proxy first becomes ready after boot, an
 
 msgid "Maximum API block duration (seconds)"
 msgstr "Maximum API block duration (seconds)"
+
+msgid "Maximum blocking duration (seconds)"
+msgstr "Maximum blocking duration (seconds)"
 
 msgid "Maximum restarts within the window"
 msgstr "Maximum restarts within the window"
@@ -1499,6 +1511,9 @@ msgstr "On boot or initial activation, keep protected clients blocked until TCP,
 msgid "On proxy failure, block Internet traffic in both directions for selected devices where traffic actually passes through this router or proxy. LAN access remains available. Return traffic bypassing this device cannot be blocked. Disabled on first install; start with monitoring, then test one device."
 msgstr "On proxy failure, block Internet traffic in both directions for selected devices where traffic actually passes through this router or proxy. LAN access remains available. Return traffic bypassing this device cannot be blocked. Disabled on first install; start with monitoring, then test one device."
 
+msgid "On proxy failure, block traffic in both directions for selected devices where traffic actually passes through this router or proxy. LAN access remains available. Return traffic bypassing this device cannot be blocked. Optional domestic traffic during outage holds and the maximum blocking duration are configured in Failure protection and recovery. Disabled on first install; start with monitoring, then test one device."
+msgstr "On proxy failure, block traffic in both directions for selected devices where traffic actually passes through this router or proxy. LAN access remains available. Return traffic bypassing this device cannot be blocked. Optional domestic traffic during outage holds and the maximum blocking duration are configured in Failure protection and recovery. Disabled on first install; start with monitoring, then test one device."
+
 msgid "Only IPv6 was returned"
 msgstr "Only IPv6 was returned"
 
@@ -1516,6 +1531,9 @@ msgstr "Optional check: send a DNS-format UDP request through local SOCKS5 UDP A
 
 msgid "Optional. When off, connectivity checks continue without requiring or comparing an expected exit address."
 msgstr "Optional. When off, connectivity checks continue without requiring or comparing an expected exit address."
+
+msgid "Outage hold remaining"
+msgstr "Outage hold remaining"
 
 msgid "Packet capture failed"
 msgstr "Packet capture failed"
@@ -1726,6 +1744,9 @@ msgstr "Protection status needs verification. You can keep these settings once t
 
 msgid "Proxy Guard"
 msgstr "Proxy Guard"
+
+msgid "Proxy Guard Enhanced"
+msgstr "Proxy Guard Enhanced"
 
 msgid "Proxy Guard Radar"
 msgstr "Proxy Guard Radar"
@@ -2198,6 +2219,9 @@ msgstr "Some damaged log entries were skipped: "
 msgid "Some plugin logs could not be written or cleared."
 msgstr "Some plugin logs could not be written or cleared."
 
+msgid "Source code and documentation"
+msgstr "Source code and documentation"
+
 msgid "Specify IPv6 addresses or prefixes"
 msgstr "Specify IPv6 addresses or prefixes"
 
@@ -2384,11 +2408,17 @@ msgstr "This settings operation has ended."
 msgid "This sing-box version has a confirmed TUN IPv6 UDP fault; use a verified forwarding mode or a fixed core"
 msgstr "This sing-box version has a confirmed TUN IPv6 UDP fault; use a verified forwarding mode or a fixed core"
 
+msgid "This turns off Proxy Guard until you enable it again. Traffic may go direct. Other saved settings are preserved."
+msgstr "This turns off Proxy Guard until you enable it again. Traffic may go direct. Other saved settings are preserved."
+
 msgid "Thursday"
 msgstr "Thursday"
 
 msgid "Time and weekdays use the selected fixed UTC offset. Router time zone is unchanged; daylight saving time is not automatic. The default is UTC+00:00."
 msgstr "Time and weekdays use the selected fixed UTC offset. Router time zone is unchanged; daylight saving time is not automatic. The default is UTC+00:00."
+
+msgid "Time limit reached. Traffic may go direct until the proxy passes verification."
+msgstr "Time limit reached. Traffic may go direct until the proxy passes verification."
 
 msgid "Time zone"
 msgstr "Time zone"
@@ -2408,8 +2438,14 @@ msgstr "Too many local proxy ports"
 msgid "Traffic bypassing this router cannot be protected; validate the actual topology"
 msgstr "Traffic bypassing this router cannot be protected; validate the actual topology"
 
+msgid "Traffic may go direct after expiry until the proxy passes verification. Schedule and API blocks still apply."
+msgstr "Traffic may go direct after expiry until the proxy passes verification. Schedule and API blocks still apply."
+
 msgid "Tuesday"
 msgstr "Tuesday"
+
+msgid "Turn off protection and unlock"
+msgstr "Turn off protection and unlock"
 
 msgid "UCI syntax checked. Activation parameters have not been verified."
 msgstr "UCI syntax checked. Activation parameters have not been verified."
@@ -2581,6 +2617,9 @@ msgstr "Verify with Cloudflare after startup or an interruption"
 
 msgid "Verifying proxy services and reachability after a log gap"
 msgstr "Verifying proxy services and reachability after a log gap"
+
+msgid "Version"
+msgstr "Version"
 
 msgid "View sanitized diagnostic report"
 msgstr "View sanitized diagnostic report"

@@ -12,11 +12,11 @@ Choose the correct version on GitHub Releases and get the package and `SHA256SUM
 
 Use the filename you downloaded. The first line below selects IPK. For APK, use the filename in the following commented line.
 
-The examples use version 1.0.2-4 (IPK) and 1.0.2-r4 (APK). If you downloaded a different release, use its filenames and the public key provided with that release.
+The examples use version 1.0.2-6 (IPK) and 1.0.2-r6 (APK). If you downloaded a different release, use its filenames and the public key provided with that release.
 
 ```sh
-PG_PACKAGE=luci-app-proxy-guard_1.0.2-4_all.ipk
-# PG_PACKAGE=luci-app-proxy-guard-1.0.2-r4.apk
+PG_PACKAGE=luci-app-proxy-guard_1.0.2-6_all.ipk
+# PG_PACKAGE=luci-app-proxy-guard-1.0.2-r6.apk
 awk -v f="$PG_PACKAGE" '$2 == f { print; n++ } END { if (n != 1) exit 1 }' SHA256SUMS > SHA256SUMS.selected &&
 sha256sum -c SHA256SUMS.selected
 ```
@@ -39,14 +39,14 @@ sha256sum -c SHA256SUMS.key
 Use the command for your package manager. For APK, copy the verified public key and package to `/tmp`. Install the key before adding the package. For an offline installation with dependencies already available locally, use `apk --no-network add`. Keep a separate way to manage the router while testing protection.
 
 ```sh
-opkg install /tmp/luci-app-proxy-guard_1.0.2-4_all.ipk
+opkg install /tmp/luci-app-proxy-guard_1.0.2-6_all.ipk
 ```
 
 ```sh
 mkdir -p /etc/apk/keys &&
 cp /tmp/proxy-guard-local.pem /etc/apk/keys/proxy-guard-local.pem &&
 chmod 0644 /etc/apk/keys/proxy-guard-local.pem &&
-apk add /tmp/luci-app-proxy-guard-1.0.2-r4.apk
+apk add /tmp/luci-app-proxy-guard-1.0.2-r6.apk
 ```
 
 ```sh

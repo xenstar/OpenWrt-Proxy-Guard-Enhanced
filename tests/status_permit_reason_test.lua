@@ -94,4 +94,13 @@ end,{'blocked','blocked','开机保护等待 TCP、UDP、DNS 全部运行','serv
 test('specific worker wait',function()state.phase='recovering';state.reason='等待代理启动' end,
     {'blocked','recovering','等待代理启动','permit'})
 test('unverified rules',function()firewall.complete=false end,{'unverified','blocked',healthy,''})
+reset();config.passwall_watch=true;config.fast_hold_enabled=true;config.fast_hold_seconds=300
+fast={stamp='test',updated_uptime=211,phase='boot_wait',holding=true,hold_since=200,gate_ok=true}
+local watch=worker.status(false,{},true).fast_watch
+assert(watch.hold_remaining==289 and watch.hold_limit==300)
+fast.holding=false;fast.hold_suspended=true;firewall.hold_open={['br-lan']=true}
+local released=worker.status(false,{},true)
+assert(released.hold_open and released.enforcement=='allowing' and not released.fast_watch.hold_remaining)
+firewall.api_blocked['br-lan']=true
+assert(worker.status(false,{},true).enforcement=='blocked')
 assert(failed==0,failed..' of '..count..' protection status cases failed')

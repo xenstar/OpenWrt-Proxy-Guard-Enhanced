@@ -8,12 +8,15 @@
 'require proxy_guard_i18n as pgI18n';
 'require proxy_guard_setup as pgSetup';
 
+const PROJECT_URL = 'https://github.com/xenstar/OpenWrt-Proxy-Guard-Enhanced';
+
 // Keep status separate from logs in LuCI's HTTP batcher as well as the UI.
 const statusCall = rpc.declare({ object: 'proxy_guard', method: 'status', params: ['overview'], expect: { '': {} }, reject: true, nobatch: true });
 const apiCredentialsCall = rpc.declare({ object: 'proxy_guard', method: 'api_credentials', expect: { '': {} }, reject: true, nobatch: true });
 const apiRotateUuidCall = rpc.declare({ object: 'proxy_guard', method: 'api_rotate_uuid', params: ['uuid'], expect: { '': {} }, reject: true, nobatch: true });
 const logsCall = rpc.declare({ object: 'proxy_guard', method: 'logs', expect: { '': {} }, reject: true, nobatch: true });
 const applyCall = rpc.declare({ object: 'proxy_guard', method: 'apply', params:['confirm_flow'], expect: { '': {} }, reject: true });
+const emergencyCall = rpc.declare({ object:'proxy_guard', method:'apply', params:['emergency_off'], expect:{'':{}}, reject:true });
 const clearCall = rpc.declare({ object: 'proxy_guard', method: 'clear_logs', expect: { '': {} }, reject: true });
 const preflightCall = rpc.declare({ object: 'proxy_guard', method: 'preflight', params: ['draft'], expect: { '': {} }, reject: true });
 const testProxyCall = rpc.declare({ object: 'proxy_guard', method: 'test_proxy', params: ['draft'], expect: { '': {} }, reject: true, nobatch: true });
@@ -282,11 +285,18 @@ return view.extend({
         const failures=s.failure_progress;
         const writes=[s.permit && s.permit.commit,s.heartbeat && s.heartbeat.lease_write,s.fast_watch && s.fast_watch.lease_write];
         const reasons=(s.block_reasons || []).map(code => Object.prototype.hasOwnProperty.call(blockLabels,code) ? blockLabels[code] : null).filter(Boolean);
+        const watch=s.fast_watch || {};
+        const remaining=s.mode==='guard' && !s.stale && !watch.stale && !s.hold_open &&
+            watch.holding && Number.isFinite(watch.hold_remaining) ? watch.hold_remaining : null;
+        this.unlockButton.hidden = s.enforcement==='off';
         setText(this.statusHeading, fault ? _("Protection status needs verification") :
             waiting ? _("Waiting for LAN interface") : titles[s.enforcement] || _("Awaiting verification"));
         const rows = [
             this.statusHeading,
             row('access', _("Internet access"), waiting ? _("Interface not ready; protection coverage is unverified") : enforcement[s.enforcement] || _("Awaiting verification")),
+            ...(s.hold_open ? [row('hold-expired', _("Limit outage blocking time"), _("Time limit reached. Traffic may go direct until the proxy passes verification."))] : []),
+            ...(remaining!==null ? [row('hold-remaining', _("Outage hold remaining"),
+                isolateLtr(remaining+' / '+watch.hold_limit+' s'))] : []),
             row('latest-check', _("Latest connectivity check"), checkResultText(s)),
             ...(s.permit && s.enabled && s.mode === 'guard' && writes.some(write => write && write.result === 'busy') ?
                 [row('firewall-update', _("Firewall update"), _("Firewall busy; retrying the permit update"))] : []),
@@ -583,7 +593,7 @@ return view.extend({
             _("Checking unsaved settings without saving or probing the Internet..."));
         this.showDiagnosticModal(_("Check settings and runtime environment"), [box]);
         return preflightCall(draft).then(result => {
-            const labels = {configured_offload:_("Configured flow offloading"),running_offload:_("Active kernel flowtables"),bridge_filtering:_("Bridge filtering"),kernel_features:_("Required nftables kernel features"),client_mode:_("Proxy client forwarding mode"),homeproxy_tun_ipv6_udp:_("HomeProxy TUN IPv6 UDP compatibility"),configuration:_("Configuration format"),interfaces:_("Ingress devices"),compatibility:_("Firewall compatibility"),
+            const labels = {turboacc_offload:'Turbo ACC',configured_offload:_("Configured flow offloading"),running_offload:_("Active kernel flowtables"),bridge_filtering:_("Bridge filtering"),kernel_features:_("Required nftables kernel features"),client_mode:_("Proxy client forwarding mode"),homeproxy_tun_ipv6_udp:_("HomeProxy TUN IPv6 UDP compatibility"),configuration:_("Configuration format"),interfaces:_("Ingress devices"),compatibility:_("Firewall compatibility"),
                 socks_listener:_("Local SOCKS listener"),udp_runtime:_("UDP check support library"),passwall_services:_("Proxy client services"),
                 ipv6_scope:_("IPv6 covers all sources on the selected devices"),schedule_clock:_("System clock"),
                 topology:_("Traffic bypassing this router cannot be protected; validate the actual topology")};
@@ -610,7 +620,7 @@ return view.extend({
         const counters=Object.fromEntries(chains.map(chain => [chain,
             ((permit.counters || {})[chain] || []).filter(row => allow.includes(row.reason))
                 .map(row => ({reason:row.reason,packets:number(row.packets),bytes:number(row.bytes)}))]));
-        return {format:'proxy-guard-diagnostic-v1',version:typeof s.version === 'string' && /^\d+\.\d+\.\d+$/.test(s.version) ? s.version : null,
+        return {format:'proxy-guard-diagnostic-v1',version:typeof s.version === 'string' && /^\d+\.\d+\.\d+(?:-\d+)?$/.test(s.version) ? s.version : null,
             phase:Object.prototype.hasOwnProperty.call(phases,s.phase) ? s.phase : null,
             enforcement:Object.prototype.hasOwnProperty.call(enforcement,s.enforcement) ? s.enforcement : null,
             stale:s.stale === true,services:{enabled:watch.enabled === true,available:watch.enabled === true && !watch.stale,tcp:watch.tcp === true,udp:watch.udp === true,dns:watch.dns === true},
@@ -719,6 +729,12 @@ return view.extend({
             _("Read only added log data, every 1–10 seconds. Local service checks continue every second. Apply changes with Save & Apply."));
         o.depends({passwall_watch:'1', passwall_log_watch:'1'});
         o.datatype = 'range(1,10)'; o.default = '1'; o.rmempty = false; o.retain = true;
+        o = s.taboption('fast', form.Flag, 'fast_hold_enabled', _("Limit outage blocking time"),
+            _("Traffic may go direct after expiry until the proxy passes verification. Schedule and API blocks still apply."));
+        o.depends('passwall_watch', '1'); o.default = '0'; o.rmempty = false; o.retain = true;
+        o = s.taboption('fast', form.Value, 'fast_hold_seconds', _("Maximum blocking duration (seconds)"));
+        o.depends({passwall_watch:'1', fast_hold_enabled:'1'});
+        o.datatype = 'range(10,86400)'; o.default = '300'; o.rmempty = false; o.retain = true;
         o = s.taboption('fast', form.Flag, 'fast_wait_enabled', _("Block before recovery checks"),
             _("Block Internet access without external probes during this delay; local service monitoring continues. Disabling this option starts verification immediately."));
         o.depends('passwall_watch', '1'); o.default = '1'; o.rmempty = false; o.retain = true;
@@ -952,6 +968,8 @@ return view.extend({
         this.formSection = s;
         this.statusBox = E('div', { id: 'proxy-guard-status', class: 'alert-message notice', role: 'status', 'aria-live': 'polite' }, [_("Awaiting verification")]);
         this.statusHeading = E('strong', {id:'pg-access-state'});
+        this.unlockButton = E('button', {type:'button', class:'cbi-button cbi-button-negative',
+            'aria-haspopup':'dialog', click:()=>this.confirmUnlock()}, [_("Emergency unlock")]);
         this.statusMonitorNote = E('small', {}, [_(" · No recent update from the monitor")]);
         this.statusRows = new Map();
         this.logBox = E('pre', { style: 'max-height:22em;overflow:auto;white-space:pre-wrap;' });
@@ -1016,9 +1034,15 @@ return view.extend({
                     '.pg-guard .pg-log-actions button,.pg-guard .right button{box-sizing:border-box;max-width:100%;min-width:0;height:auto;white-space:normal;overflow-wrap:anywhere}' +
                     '.pg-guard .pg-tools-row{flex-wrap:wrap}}'
                 ]),
-                E('h2', {}, [_("Proxy Guard")]), this.statusBox,
+                E('h2', {}, [_("Proxy Guard Enhanced")]),
+                this.statusBox,
+                this.unlockButton,
+                E('p', {id:'pg-about', class:'cbi-map-descr'}, [
+                    _("Version"), ' ', E('code', {dir:'ltr'}, ['@PROXY_GUARD_VERSION@']), ' · ',
+                    E('a', {href:PROJECT_URL, target:'_blank', rel:'noopener noreferrer'}, [_("Source code and documentation")])
+                ]),
                 E('div', { class: 'cbi-map-descr' }, [
-                    _("On proxy failure, block Internet traffic in both directions for selected devices where traffic actually passes through this router or proxy. LAN access remains available. Return traffic bypassing this device cannot be blocked. Disabled on first install; start with monitoring, then test one device.")
+                    _("On proxy failure, block traffic in both directions for selected devices where traffic actually passes through this router or proxy. LAN access remains available. Return traffic bypassing this device cannot be blocked. Optional domestic traffic during outage holds and the maximum blocking duration are configured in Failure protection and recovery. Disabled on first install; start with monitoring, then test one device.")
                 ]),
                 node,
                 E('section', {id:'pg-tools', class:'cbi-section'}, [
@@ -1047,11 +1071,36 @@ return view.extend({
                 E('details', {id:'pg-recovery-history'}, [E('summary', {}, [_("Recovery history")]), this.incidentBox]),
                 E('div', {class:'pg-log-actions'}, [
                     E('button', {type:'button', class:'cbi-button cbi-button-neutral', click:ui.createHandlerFn(this,this.clearLogs)}, [_("Clear logs and recovery history")]),
-                    E('p', {}, [_("Clears plugin events, connection check details and recovery history.")]),
-                    E('p', {dir:'ltr'}, ['@PROXY_GUARD_VERSION@'])
+                    E('p', {}, [_("Clears plugin events, connection check details and recovery history.")])
                 ])
             ]));
         });
+    },
+
+    confirmUnlock: function() {
+        const cancel=E('button', {type:'button', class:'cbi-button', autofocus:'autofocus', click:ui.hideModal}, [_("Cancel")]);
+        pgI18n.modal(ui, _("Emergency unlock"), [
+            E('p', {}, [_("This turns off Proxy Guard until you enable it again. Traffic may go direct. Other saved settings are preserved.")]), cancel, ' ',
+            E('button', {type:'button', class:'cbi-button cbi-button-negative',
+                click:ui.createHandlerFn(this,this.unlock)}, [_("Turn off protection and unlock")])
+        ]);
+        cancel.focus?.();
+    },
+
+    unlock: async function() {
+        try {
+            const result=await emergencyCall(true);
+            if (!result.ok || result.active_enabled!==false) throw new Error(result.error || _("Apply failed"));
+            ui.hideModal();
+            const option=this.formSection.children.find(o=>o.option==='enabled');
+            option.getUIElement('main').setValue('0');
+            uci.set('proxy_guard','main','enabled','0');
+            this.updateDraftIndicator();
+            await this.refreshStatus(true);
+        } catch (err) {
+            ui.hideModal();
+            this.showActionError(err);
+        }
     },
 
     saveForm: function() {

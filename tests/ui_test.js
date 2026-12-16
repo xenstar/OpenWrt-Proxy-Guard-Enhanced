@@ -86,7 +86,8 @@ const translations = Object.fromEntries(fs.readFileSync(root+'/package/i18n/mess
 const gettext = key => translations[key] || key;
 const i18nSource = fs.readFileSync(root+'/package/root/www/luci-static/resources/proxy_guard_i18n.js','utf8');
 const pgI18n = new Function('baseclass','_','E',i18nSource)({extend:x=>x},gettext,E);
-const packageVersion = fs.readFileSync(root + '/package/Makefile', 'utf8').match(/^PKG_VERSION:=(\S+)$/m)[1];
+const makefile = fs.readFileSync(root + '/package/Makefile', 'utf8');
+const packageVersion = makefile.match(/^PKG_VERSION:=(\S+)$/m)[1] + '-' + makefile.match(/^PKG_RELEASE:=(\S+)$/m)[1];
 const source = fs.readFileSync(root + '/package/root/www/luci-static/resources/view/proxy-guard/overview.js', 'utf8')
     .replace('@PROXY_GUARD_VERSION@', packageVersion);
 const pollers = [];
@@ -101,6 +102,8 @@ const screen = new Function('view','form','rpc','poll','ui','uci','E','_','pgI18
     const report=JSON.stringify(screen.diagnosticData());
     assert(!/private-password|203\.0\.113\.222|secret|observed|started_at|identity/.test(report),report);
     assert(report.includes('123') && report.includes('log'),'whitelisted measurements and causes retained');
+    screen.lastStatus.version = '1.0.2-6';
+    assert.strictEqual(screen.diagnosticData().version, '1.0.2-6', 'release-qualified version retained');
 
     fail=true;
     const data=await screen.load(); const layout=await screen.render(data);
@@ -123,6 +126,17 @@ const screen = new Function('view','form','rpc','poll','ui','uci','E','_','pgI18
         udp_probe:{enabled:true, skipped:true, code:'http_failed'}, block_reasons:['api'],
         fast_watch:{enabled:true, phase:'normal', log_watch:{enabled:true, pending:true, verifying:true, available:false}}
     };
+    screen.updateStatus(blockedState);
+    screen.updateStatus({...blockedState,fast_watch:{holding:true,hold_remaining:241,hold_limit:300}});
+    assert(labelValue('Outage hold remaining').includes('241 / 300 s'));
+    screen.updateStatus({...blockedState,hold_open:true});
+    assert(!statusRow('Outage hold remaining'));
+    assert(labelValue('Limit outage blocking time').includes(gettext('Time limit reached. Traffic may go direct until the proxy passes verification.')));
+    const beforeCancel=calls.length;
+    screen.confirmUnlock();
+    assert(modal && modal.content[0].children.some(n=>n.tag==='button'));
+    modal.content[0].children.find(n=>n.tag==='button').attrs.click();
+    assert.equal(calls.length,beforeCancel);
     screen.updateStatus(blockedState);
     assert.equal(labelValue('UDP proxy path check'),gettext('UDP check skipped because HTTPS did not pass'));
     assert.equal(labelValue('Proxy client runtime log'),gettext('Verifying proxy services and reachability after a log gap'));
@@ -197,11 +211,18 @@ const screen = new Function('view','form','rpc','poll','ui','uci','E','_','pgI18
     assert.equal(modal,null);
     const recoveryHistory = layout.children.at(-2);
     const logActions = layout.children.at(-1);
-    const [clearLogs, clearDescription, versionLine] = logActions.children;
+    const [clearLogs, clearDescription] = logActions.children;
+    assert.strictEqual(logActions.children.length, 2);
     assert.strictEqual(clearDescription.textContent, gettext('Clears plugin events, connection check details and recovery history.'));
-    assert.strictEqual(versionLine.tag, 'p');
-    assert.strictEqual(versionLine.attrs.dir, 'ltr');
-    assert.strictEqual(versionLine.textContent, packageVersion);
+    const aboutLine = layout.children.find(node => node && node.attrs && node.attrs.id === 'pg-about');
+    assert(aboutLine, 'version and repository footer must be rendered');
+    const aboutText = aboutLine.children.map(node => typeof node === 'string' ? node : node.textContent).join('');
+    assert(aboutText.includes(gettext('Version')) && aboutText.includes(packageVersion), 'footer shows localized version label and full version');
+    const repoLink = aboutLine.children.find(node => node && node.tag === 'a');
+    assert.strictEqual(repoLink.attrs.href, 'https://github.com/xenstar/OpenWrt-Proxy-Guard-Enhanced');
+    assert.strictEqual(repoLink.attrs.target, '_blank');
+    assert.strictEqual(repoLink.attrs.rel, 'noopener noreferrer');
+    assert.deepStrictEqual(repoLink.children, [gettext('Source code and documentation')]);
     assert.strictEqual(clearLogs.tag,'button');
     assert.strictEqual(clearLogs.attrs.type,'button');
     assert.deepStrictEqual(clearLogs.children,[gettext('Clear logs and recovery history')]);
@@ -317,6 +338,9 @@ const screen = new Function('view','form','rpc','poll','ui','uci','E','_','pgI18
     assert.equal(fields.find(f=>f.name==='passwall_trigger').default,'any');
     assert.equal(fields.find(f=>f.name==='fast_wait_enabled').default,'1');
     assert.equal(fields.find(f=>f.name==='fast_wait_seconds').default,'15');
+    assert.equal(fields.find(f=>f.name==='fast_hold_enabled').default,'0');
+    assert.equal(fields.find(f=>f.name==='fast_hold_seconds').default,'300');
+    assert.equal(fields.find(f=>f.name==='fast_hold_seconds').datatype,'range(10,86400)');
     assert.equal(fields.find(f=>f.name==='fast_stable_enabled').default,'1');
     assert.equal(fields.find(f=>f.name==='fast_stable_seconds').default,'60');
     const days=fields.find(f=>f.name==='schedule_weekdays');

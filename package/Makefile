@@ -2,10 +2,10 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=luci-app-proxy-guard
 PKG_VERSION:=1.0.2
-PKG_RELEASE:=4
+PKG_RELEASE:=6
 
 PKG_LICENSE:=MIT
-PKG_MAINTAINER:=Proxy Guard contributors
+PKG_MAINTAINER:=Proxy Guard Enhanced contributors
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -14,13 +14,13 @@ define Package/luci-app-proxy-guard
   SECTION:=luci
   CATEGORY:=LuCI
   SUBMENU:=3. Applications
-  TITLE:=Proxy connection protection
+  TITLE:=Proxy Guard Enhanced
   DEPENDS:=+luci-base +lua +libuci-lua +luci-lib-jsonc +luci-lib-nixio +rpcd-mod-file +firewall4 +curl +ca-bundle +ucode +ucode-mod-fs +ucode-mod-uci
   PKGARCH:=all
 endef
 
 define Package/luci-app-proxy-guard/description
-  Disabled-by-default proxy health monitor with scoped firewall blocking,
+  Proxy Guard Enhanced: disabled-by-default proxy health monitor with scoped firewall blocking,
   automatic recovery, LuCI controls and bounded event logs.
 endef
 
@@ -44,7 +44,7 @@ endef
 
 define Package/luci-app-proxy-guard/install
 	$(CP) ./root/* $(1)/
-	sed -i 's/@PROXY_GUARD_VERSION@/$(PKG_VERSION)/' $(1)/www/luci-static/resources/view/proxy-guard/overview.js
+	sed -i 's/@PROXY_GUARD_VERSION@/$(PKG_VERSION)-$(PKG_RELEASE)/g' $(1)/www/luci-static/resources/view/proxy-guard/overview.js $(1)/www/luci-static/resources/view/proxy-guard/raw.js
 	$(call ProxyGuard/FixPermissions,$(1))
 	chmod 600 $(1)/etc/config/proxy_guard
 endef
@@ -163,6 +163,14 @@ chmod 600 /etc/config/proxy_guard || exit 1
 (umask 077; /usr/libexec/proxy-guard-policy-refresh) || exit 1
 rm -f /tmp/luci-indexcache /tmp/luci-indexcache.*
 rm -rf /tmp/luci-modulecache/
+# Static view mtimes are fixed in the package; refresh them per install so
+# browsers revalidate cached LuCI JavaScript after upgrades.
+for pg_asset in overview raw; do
+    pg_file="/www/luci-static/resources/view/proxy-guard/$$pg_asset.js"
+    [ ! -f "$$pg_file" ] || touch "$$pg_file"
+done
+[ ! -f /www/luci-static/resources/proxy_guard_i18n.js ] || touch /www/luci-static/resources/proxy_guard_i18n.js
+[ ! -f /www/luci-static/resources/proxy_guard_setup.js ] || touch /www/luci-static/resources/proxy_guard_setup.js
 /etc/init.d/rpcd reload 2>/dev/null || exit 1
 /usr/libexec/proxy-guard-rpc-ready proxy_guard || exit 1
 [ -x /www/cgi-bin/proxy-guard-api ] || exit 1
