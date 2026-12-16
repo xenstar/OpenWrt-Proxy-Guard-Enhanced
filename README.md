@@ -8,6 +8,7 @@
 
 A LuCI proxy kill switch for OpenWrt and iStoreOS with bounded holds, direct-only outage recovery, and PassWall-safe split retention.
 
+<sub><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.fa.md">فارسی</a> · <a href="README.ru.md">Русский</a></sub>
 
 [![][release-shield]][release-link]
 [![][download-shield]][release-link]
