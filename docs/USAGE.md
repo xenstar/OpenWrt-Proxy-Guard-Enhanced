@@ -12,11 +12,11 @@
 
 请选择实际下载的文件名。第一行选择 IPK。使用 APK 时，将变量改为下一行注释中的文件名。
 
-下方以 1.0.2 为例。安装其他版本时，使用该发布页上列出的文件名和公钥。
+下方以 1.0.2-4（IPK）和 1.0.2-r4（APK）为例。安装其他版本时，使用该发布页上列出的文件名和公钥。
 
 ```sh
-PG_PACKAGE=luci-app-proxy-guard_1.0.2-1_all.ipk
-# PG_PACKAGE=luci-app-proxy-guard-1.0.2-r1.apk
+PG_PACKAGE=luci-app-proxy-guard_1.0.2-4_all.ipk
+# PG_PACKAGE=luci-app-proxy-guard-1.0.2-r4.apk
 awk -v f="$PG_PACKAGE" '$2 == f { print; n++ } END { if (n != 1) exit 1 }' SHA256SUMS > SHA256SUMS.selected &&
 sha256sum -c SHA256SUMS.selected
 ```
@@ -39,14 +39,14 @@ sha256sum -c SHA256SUMS.key
 按固件的包管理器选择命令。使用 APK 时，把已核对的公钥和安装包上传到 `/tmp`，先导入公钥再安装。依赖已备齐时，可以用 `apk --no-network add` 离线安装。测试保护前，请保留一条独立的管理通路。
 
 ```sh
-opkg install /tmp/luci-app-proxy-guard_1.0.2-1_all.ipk
+opkg install /tmp/luci-app-proxy-guard_1.0.2-4_all.ipk
 ```
 
 ```sh
 mkdir -p /etc/apk/keys &&
 cp /tmp/proxy-guard-local.pem /etc/apk/keys/proxy-guard-local.pem &&
 chmod 0644 /etc/apk/keys/proxy-guard-local.pem &&
-apk add /tmp/luci-app-proxy-guard-1.0.2-r1.apk
+apk add /tmp/luci-app-proxy-guard-1.0.2-r4.apk
 ```
 
 ```sh

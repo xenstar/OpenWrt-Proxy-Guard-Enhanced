@@ -6,6 +6,12 @@
 
 ## 1.0.2
 
+### r4
+
+- Adds opt-in `passwall_foreign_hold` for PassWall and PassWall2 outage holds so only foreign IPs are blocked while verified direct destinations and Chinese `chnroute` and `chnroute6` ranges remain reachable.
+- Keeps both outage-hold options off by default. Turning `passwall_foreign_hold` off clears the domestic range sets, and missing or invalid route files stay fail-closed.
+- Bumps the PassWall path policy schema to `3` so upgrades install the domestic sets and domestic-hold rules atomically behind the six-second interface lease.
+
 ### r1
 
 - On supported nftables configurations, fix a brief window where traffic that requires the proxy could go direct while PassWall or PassWall2 switches nodes. Protected Internet access resumes after Proxy Guard verifies the new forwarding rules and proxy connection.

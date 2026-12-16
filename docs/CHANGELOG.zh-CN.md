@@ -6,6 +6,12 @@
 
 ## 1.0.2
 
+### r4
+
+- 新增可选 `passwall_foreign_hold`，用于 PassWall 和 PassWall2 的故障保持：只阻断境外 IP，同时保持已验证的直连目标和已安装 `chnroute`、`chnroute6` 文件中的中国地址范围可达。
+- 两个故障保持选项默认仍关闭。关闭 `passwall_foreign_hold` 会清空国内地址集合；路由文件缺失或无效时继续保持故障关闭。
+- 将 PassWall 路径策略 schema 提升到 `3`，升级时会以原子方式安装国内地址集合和国内放行规则，并继续受 6 秒接口租约约束。
+
 ### r1
 
 - 在支持的 nftables 配置下，修复 PassWall 和 PassWall2 切换节点时本应走代理的流量可能短暂直连的问题。核验新转发规则和代理连通性后恢复受保护设备的外网访问。
